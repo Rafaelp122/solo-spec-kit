@@ -1,0 +1,48 @@
+# Regras de Decisão — [Nome da Política]
+
+<!-- Para lógica combinatória densa (preço, imposto, elegibilidade, comissão, alçadas). -->
+
+## Escopo e Contexto
+
+<!-- Qual decisão de negócio esta tabela governa e quem valida alterações (cliente/domínio)? -->
+
+- **Contexto / Módulo:**
+- **Fonte legal / comercial (se houver):**
+- **Glossário:** [docs/02-GLOSSARY.md](../02-GLOSSARY.md)
+
+## Invariantes Declarativas (estilo RuleSpeak)
+
+<!-- Frases curtas, declarativas e independentes de UI (BR-XXX). Evite passos procedurais. -->
+
+- **BR-001:** Um `<objeto>` deve sempre `<obrigação>` quando `<condição>`.
+- **BR-002:** Um `<objeto>` não pode `<proibição>` se `<condição>`.
+- **BR-003:**
+
+## Tabela de Decisão (DMN)
+
+<!-- Hit Policy: Unique (sem sobreposição) ou Priority (prefira Priority a First em conflitos). -->
+
+- **Hit Policy:** `Unique` <!-- Unique | Priority (ordem explícita abaixo) -->
+- **Regra de completude:** todas as combinações válidas devem cair em uma linha ou na exceção.
+
+| # | Entrada 1 (`tipo`) | Entrada 2 (`tipo`) | Entrada 3 (`tipo`) | Saída 1 (`resultado`) | Regra / Ref. |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `...` | `...` | `...` | `...` | `BR-001` |
+| 2 | `...` | `...` | `...` | `...` | `BR-002` |
+| 3 | _demais casos_ | `*` | `*` | `rejeitar / fallback` | `EX-01` |
+
+## Caminho de Violação / Exceção
+
+<!-- Especifique exatamente o que acontece quando uma invariante é violada ou nenhuma regra casa. -->
+
+| ID | Condição de Violação | Ação / Código de Erro | Mensagem / Log Esperado |
+| --- | --- | --- | --- |
+| `EX-01` | Nenhuma condição válida satisfeita | | |
+
+## Casos de Teste Mínimos
+
+<!-- Transforme cada linha crítica em teste automatizado (Gate 6). -->
+
+- [ ] Linha 1 (caminho principal)
+- [ ] Linha 2 (fronteira/limite)
+- [ ] `EX-01` (violação/exceção)

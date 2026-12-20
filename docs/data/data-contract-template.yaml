@@ -1,0 +1,67 @@
+# Esqueleto mínimo compatível com Open Data Contract Standard (ODCS v3.2.0).
+# Nota: a antiga datacontract-specification.com foi descontinuada em favor do ODCS v3.2.0.
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:dominio:nome-dataset
+name: fct_pedidos
+version: 1.0.0
+status: draft # draft | active | deprecated | retired
+
+# Dono do dataset (objeto team + lista members conforme ODCS v3.2.0).
+team:
+  name: projeto-solo
+  description: Responsável pela geração, qualidade e evolução deste dataset.
+  members:
+    - username: seu-usuario
+      name: Seu Nome
+      role: Data Product Owner
+
+# Esquema lógico/físico e regras de qualidade executáveis por tabela.
+schema:
+  - name: fct_pedidos
+    physicalName: analytics.fct_pedidos
+    description: Um registro por pedido consolidado vindo do ERP.
+    properties:
+      - name: pedido_id
+        logicalType: string
+        physicalType: varchar(64)
+        required: true
+        primaryKey: true
+        description: Identificador único do pedido no sistema de origem.
+      - name: valor_liquido_brl
+        logicalType: number
+        physicalType: decimal(12,2)
+        required: true
+        description: Valor líquido em BRL após descontos e impostos.
+      - name: status_pedido
+        logicalType: string
+        physicalType: varchar(20)
+        required: true
+        description: "Situação normalizada: pendente, pago ou cancelado."
+      - name: atualizado_em
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        description: Momento UTC da última atualização do registro.
+    quality:
+      - type: library
+        metric: nullValues
+        column: pedido_id
+        mustBe: 0
+        description: Chave primária nunca pode conter nulos.
+      - type: sql
+        query: SELECT COUNT(*) FROM analytics.fct_pedidos WHERE valor_liquido_brl < 0
+        mustBe: 0
+        description: Valor líquido não pode ser negativo.
+
+# SLAs de atualização (freshness/latency) e disponibilidade.
+slaProperties:
+  - property: latency # freshness/atraso máximo de carga (chave padrão ODCS v3.2.0)
+    value: 1
+    unit: d
+    element: fct_pedidos.atualizado_em
+    description: Dados disponíveis com atraso máximo de 24 horas.
+  - property: availability
+    value: 99.5
+    unit: "%"
+    description: Disponibilidade alvo do dataset para consumo analítico.
