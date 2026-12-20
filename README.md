@@ -59,6 +59,8 @@ cp docs/specs/_template-feature.md docs/specs/minha-fatia.md
 
 | Caminho | Uso |
 | --- | --- |
+| [`AGENTS.md`](./AGENTS.md) | Regras sempre ativas para agentes de IA e roteamento das skills |
+| [`.agents/skills/`](./.agents/skills/solo-init/SKILL.md) | 6 skills enxutas: `solo-init`, `solo-issue`, `solo-spec`, `solo-adr`, `solo-data-contract`, `solo-docs-sync` |
 | [`PLAYBOOK.md`](./PLAYBOOK.md) | Guia enxuto das 6 etapas + referências curadas da pesquisa |
 | [`docs/01-VISION.md`](./docs/01-VISION.md) | Problema, métricas de sucesso, É/Não É/Faz/Não Faz e Non-Goals |
 | [`docs/02-GLOSSARY.md`](./docs/02-GLOSSARY.md) | Linguagem Ubíqua viva (1 frase por termo + colisões) |
@@ -71,6 +73,10 @@ cp docs/specs/_template-feature.md docs/specs/minha-fatia.md
 | [`checklists/quality-gates.md`](./checklists/quality-gates.md) | Portões binários (Gates 1–6), 6 padrões EARS, INCOSE GtWR v4 e INVEST |
 | [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/vertical-slice.md) | Templates de Issue para fatia vertical e [`spike.md`](./.github/ISSUE_TEMPLATE/spike.md) |
 
-## 5. Fora do Escopo (v0.1)
+## 5. Uso com Agentes de IA
+
+O [`AGENTS.md`](./AGENTS.md) é lido automaticamente por Antigravity, Codex, Gemini CLI, Cursor e Copilot CLI. As skills em `.agents/skills/` cobrem inicialização (`solo-init`), Issues (`solo-issue`), specs/DMN (`solo-spec`), ADRs (`solo-adr`), dados/ODCS (`solo-data-contract`) e fechamento Gate 6 (`solo-docs-sync`) — e usam o [`justfile`](./justfile) intacto.
+
+## 6. Fora do Escopo (v0.1)
 
 Este template **não** inclui rituais ágeis de equipe, código de aplicação, *boilerplates* de framework, padrões táticos de DDD nem automações complexas de CI/CD.
