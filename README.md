@@ -2,6 +2,8 @@
 
 Template GitHub (*Docs-as-Code*) em PT-BR para descoberta, especificação *Just-in-Time* e decisões arquiteturais em **projetos solo** — tanto software/web quanto pipelines de dados/BI. Cada arquivo preenchível cabe em 1–2 telas com instruções curtas em comentários HTML; a teoria e as referências da pesquisa ficam isoladas no [`PLAYBOOK.md`](./PLAYBOOK.md).
 
+> **Novo na área?** Consulte o [Guia de Termos na Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) *(não é copiado ao usar o template)*.
+
 ## 1. Escolha seu Perfil de Rigor
 
 Após clicar em **"Use this template"**, escolha o nível abaixo e apague o que não for usar:

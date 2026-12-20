@@ -2,6 +2,8 @@
 
 Este guia concentra o **como e porquê** por trás dos templates em [`docs/`](./docs/). Mantenha os templates curtos e preenchíveis; volte aqui apenas para tirar dúvidas de técnica, critério de parada ou referência.
 
+> **Novo na área?** Consulte o [Guia de Termos na Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) para explicações simples de cada sigla e método *(a Wiki não entra no seu projeto ao usar o template)*.
+
 ## Princípios de Calibração Solo
 
 Três riscos dominam projetos solo: **escopo infinito (*scope creep*)**, **engenharia excessiva precoce** e **amnésia arquitetural** (voltar ao código 90 dias depois sem lembrar o porquê de uma regra ou decisão).
