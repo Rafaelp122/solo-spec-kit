@@ -13,21 +13,22 @@
 - [ ] Módulos internos e fronteiras externas desenhados em [`docs/04-ARCHITECTURE.md`](../docs/04-ARCHITECTURE.md).
 
 ### Gate 3 — Recorte e Fatiamento
-- [ ] Espinha dorsal + linha de corte do MVP definidas em [`docs/03-ROADMAP.md`](../docs/03-ROADMAP.md).
+- [ ] Espinha dorsal e linha de corte do MVP definidas em [`docs/03-ROADMAP.md`](../docs/03-ROADMAP.md) (status vivo nas Issues).
 - [ ] Cada fatia do MVP atravessa ponta a ponta (1–3 dias) e passa no checklist **INVEST** abaixo.
 
 ### Gate 4 — Especificação e Contratos
-- [ ] Fatia não trivial tem exemplos concretos (`Dado / Quando / Então`) sem passos de UI. *(Validar com cliente, se houver.)*
-- [ ] Não restam perguntas bloqueantes abertas (cartões vermelhos); contrato de entrada/saída/erro está explícito.
-- [ ] Se houver pipeline/BI: STTM preenchido partindo do destino (`Example In/Out`) e contrato ODCS v3.2.0 válido.
+- [ ] Fatia não trivial tem exemplos concretos (`Dado / Quando / Então`) sem passos de tela. *(Validar com cliente, se houver.)*
+- [ ] Não restam perguntas bloqueantes abertas; contrato de entrada, saída e erro está explícito.
+- [ ] Se houver pipeline/BI: STTM preenchido partindo do destino (`example_in` / `example_out`) e contrato ODCS v3.2.0 validado via `just check`.
 
 ### Gate 5 — Arquitetura e ADRs
-- [ ] RNFs de sobrevivência seguem formato *Estímulo → Métrica* (`ISO/IEC 25010:2023` / `Q42`).
-- [ ] Decisões caras de reverter (regra dos 3 meses) têm ADR em `docs/adr/` com *Decision Drivers* e *Confirmation*.
+- [ ] Metas de qualidade (RNFs) seguem formato *Condição → Meta verificável* em [`docs/04-ARCHITECTURE.md`](../docs/04-ARCHITECTURE.md).
+- [ ] Decisões caras de reverter (regra dos 3 meses) têm ADR em `docs/adr/` com *Motivadores* e *Como Verificar*.
 
 ### Gate 6 — Verificação e Docs Vivas
-- [ ] Os exemplos da Etapa 4 viraram testes automatizados verdes (RTM viva). *(Homologar com cliente, se houver.)*
-- [ ] `02-GLOSSARY.md`, `04-ARCHITECTURE.md` e ADRs foram atualizados no mesmo commit da mudança.
+- [ ] Os exemplos da Etapa 4 viraram testes automatizados verdes. *(Homologar com cliente, se houver.)*
+- [ ] `02-GLOSSARY.md`, `04-ARCHITECTURE.md` (incluindo Runbook mínimo, se afetado) e ADRs foram atualizados no mesmo commit da mudança.
+- [ ] `just check` passou sem erros.
 
 ---
 
@@ -42,13 +43,13 @@
 | **Unwanted Behaviour** | **Se** `<erro/condição>`, **então** o sistema deve `<ação>`. | Falha/exceção |
 | **Complex** | **Enquanto** `<estado>`, **quando** `<evento>`, o sistema deve `<ação>`. | Combinação |
 
-## Palavras Proibidas e Regras INCOSE GtWR v4
+## Regras Rápidas de Redação
 
-- **Evite termos vagos (substitua por número/condição):** _rápido, intuitivo, adequado, fácil, simples, robusto, escalável, otimizado, conforme apropriado, vários_.
-- **R1:** sentença estruturada e atômica (1 obrigação por linha).
-- **R19:** elimine combinadores `e/ou` (quebre em duas regras).
-- **R24:** evite pronomes indefinidos (_isso, ele, aquilo_) — nomeie o sujeito.
-- Separe obrigação de justificativa (racional fica em comentário ou ADR).
+- **Evite termos vagos (substitua por número ou condição):** _rápido, intuitivo, adequado, fácil, simples, robusto, escalável, otimizado, conforme apropriado, vários_.
+- **Uma obrigação por linha:** quebre regras compostas em frases atômicas.
+- **Sem `e/ou`:** divida em duas regras separadas.
+- **Sem pronomes indefinidos** (_isso, ele, aquilo_): nomeie o sujeito.
+- Separe obrigação de justificativa (o porquê vai em comentário ou ADR).
 
 ## Checklist INVEST (para Fatias Verticais)
 

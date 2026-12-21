@@ -19,7 +19,7 @@
 
 ## Critérios de Sucesso Mensuráveis
 
-<!-- 1 a 3 métricas verificáveis com meta e prazo (base: Volere Fit Criterion). Evite adjetivos vagos. -->
+<!-- 1 a 3 métricas verificáveis com situação atual, meta e prazo. Evite adjetivos vagos. -->
 
 | Métrica | Situação Atual (Baseline) | Meta da v1 | Prazo / Como Medir |
 | --- | --- | --- | --- |
@@ -41,8 +41,9 @@
 ## Non-Goals (Fora da v1)
 
 <!-- Trate como contrato contra si mesmo: toda ideia boa fora do foco entra aqui, não na fatia atual. -->
+<!-- Exemplo: "Aplicativo mobile nativo (web responsiva basta na v1)." -->
 
-- [ ] _Ex.: Aplicativo mobile nativo (web responsiva basta na v1)._
+- [ ]
 - [ ]
 - [ ]
 

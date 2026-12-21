@@ -1,6 +1,6 @@
 # Playbook — Guia de Bolso (6 Etapas Solo)
 
-Este guia concentra o **como e porquê** por trás dos templates em [`docs/`](./docs/). Mantenha os templates curtos e preenchíveis; volte aqui apenas para tirar dúvidas de técnica, critério de parada ou referência.
+Este guia concentra o **como, porquê, créditos metodológicos e referências** por trás dos templates em [`docs/`](./docs/). Os arquivos preenchíveis permanecem em português direto e curtos; volte aqui quando precisar de técnica, critério de parada ou referência formal.
 
 > **Novo na área?** Consulte o [Guia de Termos na Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) para explicações simples de cada sigla e método *(a Wiki não entra no seu projeto ao usar o template)*.
 
@@ -11,6 +11,7 @@ Três riscos dominam projetos solo: **escopo infinito (*scope creep*)**, **engen
 - **Duas frentes complementares:** nas **fronteiras externas** (APIs, ETL/BI, obrigações legais), use contratos explícitos e versionados (*Spec-Driven*: `OpenAPI`, `AsyncAPI`, `ODCS v3.2.0`). No **interior de cada módulo**, use glossário vivo e exemplos executáveis (*Living Documentation*).
 - **Solo próprio vs. solo para cliente:** se você é o único dono, os *Quality Gates* freiam seu perfeccionismo. Se desenvolve sozinho para um **cliente ou negócio externo**, os **Gates 1, 4 e 6** exigem validação explícita de quem conhece o domínio.
 - **Teto pré-código:** nunca gaste mais de um fim de semana nas Etapas 1–3 antes de colocar a primeira fatia vertical rodando.
+- **Fonte única de status:** `docs/03-ROADMAP.md` define espinha dorsal, corte do MVP e Icebox; o status vivo de cada fatia fica exclusivamente nas **GitHub Issues** (nunca duplique status em dois lugares).
 
 ---
 
@@ -18,32 +19,32 @@ Três riscos dominam projetos solo: **escopo infinito (*scope creep*)**, **engen
 
 - **Objetivo (30–60 min):** fixar dor real, usuário-alvo, 1–3 critérios de sucesso mensuráveis, restrições solo (custo, tempo/semana, prazo) e lista explícita de **Non-Goals**.
 - **Quando parar:** [Gate 1 — Enquadramento](./checklists/quality-gates.md#gate-1--enquadramento) verde.
-- **Técnica principal:** **Solo:** preencher Visão enxuta + matriz É / Não É / Faz / Não Faz (`Lean Inception` ENFN + `Volere Blastoff` + `PRD Topicary`). **Com cliente:** 1 conversa anti-viés (*The Mom Test* / `NN/g`) usando [`docs/discovery/interview-script.md`](./docs/discovery/interview-script.md) + aceite explícito dos Non-Goals.
+- **Técnica principal:** **Solo:** preencher Visão enxuta + matriz É / Não É / Faz / Não Faz (`Lean Inception` ENFN + `Volere Blastoff` / *Fit Criterion* + `PRD Topicary`). **Com cliente:** 1 conversa anti-viés (*The Mom Test* / `NN/g`) usando [`docs/discovery/interview-script.md`](./docs/discovery/interview-script.md) + aceite explícito dos Non-Goals.
 - **Arquivo correspondente:** [`docs/01-VISION.md`](./docs/01-VISION.md).
 - **Armadilha a evitar:** tratar *Non-Goals* como sugestão — ideia boa fora do foco vai para *Fora da v1* ou *Icebox*, não para a entrega atual.
 
 ## Etapa 2 — Descoberta de Domínio
 
-- **Objetivo (1–2 h):** alinhar vocabulário único (sem colisões semânticas), identificar fronteiras/módulos e mapear integrações e RNFs de sobrevivência.
+- **Objetivo (1–2 h):** alinhar vocabulário único (sem colisões semânticas), identificar fronteiras/módulos e mapear integrações, RNFs de sobrevivência e operação mínima.
 - **Quando parar:** [Gate 2 — Descoberta de Domínio](./checklists/quality-gates.md#gate-2--descoberta-de-domínio) verde (10–20 termos iniciais + diagrama macro simples).
-- **Técnica principal:** **Solo:** mini *EventStorming* ou *Domain Storytelling* no papel/Excalidraw + esboço de fronteiras inspirado no *Bounded Context Canvas*. **Com cliente:** *Domain Storytelling* guiado + observação real (*Contextual Inquiry / Shadowing*) para expor planilhas paralelas e *workarounds*.
-- **Arquivos correspondentes:** [`docs/02-GLOSSARY.md`](./docs/02-GLOSSARY.md) e [`docs/04-ARCHITECTURE.md`](./docs/04-ARCHITECTURE.md).
-- **Armadilha a evitar:** projetar para escala imaginária — escreva RNFs reais de sobrevivência (teto de custo mensal, segurança/LGPD, backup RPO/RTO, manutenção semanal).
+- **Técnica principal:** **Solo:** mini *EventStorming* ou *Domain Storytelling* no papel/Excalidraw + esboço de fronteiras inspirado no *Bounded Context Canvas* (ferramenta opcional de glossário na IDE: `Contextive`). **Com cliente:** *Domain Storytelling* guiado + observação real (*Contextual Inquiry / Shadowing*) para expor planilhas paralelas e *workarounds*.
+- **Arquivos correspondentes:** [`docs/02-GLOSSARY.md`](./docs/02-GLOSSARY.md) e [`docs/04-ARCHITECTURE.md`](./docs/04-ARCHITECTURE.md) (inclui *Operação e Runbook Mínimo* antes do primeiro deploy).
+- **Armadilha a evitar:** projetar para escala imaginária — escreva RNFs reais de sobrevivência (teto de custo mensal, segurança/LGPD, backup RPO/RTO, manutenção semanal). Base conceitual: `ISO/IEC 25010:2023` e `arc42 Q42`.
 
 ## Etapa 3 — Recorte e Fatiamento
 
 - **Objetivo (30–45 min):** desenhar a espinha dorsal da jornada, traçar a linha de corte do **MVP (*Walking Skeleton*)** e quebrar cada entrega em fatias verticais de 1–3 dias.
 - **Quando parar:** [Gate 3 — Recorte e Fatiamento](./checklists/quality-gates.md#gate-3--recorte-e-fatiamento) verde (cada fatia do MVP passa no **INVEST**).
 - **Técnica principal:** **Solo:** *User Story Mapping* textual + **SPIDR** (*Spike, Paths, Interfaces, Data, Rules*) + heurística 80/20 da *Humanizing Work*. **Com cliente:** validar a linha de corte do MVP priorizando resultados observáveis, não listas de telas.
-- **Arquivos correspondentes:** [`docs/03-ROADMAP.md`](./docs/03-ROADMAP.md) e Issue Templates em [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/vertical-slice.md).
-- **Armadilha a evitar:** fatiar por camada técnica (só banco, só backend) em vez de ponta a ponta; se a incerteza travar a estimativa, abra um [`spike.md`](./.github/ISSUE_TEMPLATE/spike.md) com timebox rígido.
+- **Arquivos correspondentes:** [`docs/03-ROADMAP.md`](./docs/03-ROADMAP.md) e Issue Forms em [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/vertical-slice.yml).
+- **Armadilha a evitar:** fatiar por camada técnica (só banco, só backend) em vez de ponta a ponta; se a incerteza travar a estimativa, abra um [`spike.yml`](./.github/ISSUE_TEMPLATE/spike.yml) com timebox rígido.
 
 ## Etapa 4 — Especificação e Contratos (*Just-in-Time*)
 
 - **Objetivo (15–30 min por fatia):** detalhar **somente a fatia que você vai codificar agora** com regras sem ambiguidade, exemplos concretos e contrato de entrada/saída/erro.
 - **Quando parar:** [Gate 4 — Especificação e Contratos](./checklists/quality-gates.md#gate-4--especificação-e-contratos) verde (zero perguntas bloqueantes e zero palavras vagas).
-- **Técnica principal:** **Solo:** *Example Mapping* mental (Regra / Exemplos / Perguntas) → `EARS` + `Gherkin` (`Rule`/`Scenario`, heurística *"1922"* sem passos de UI); para regras combinatórias densas, tabela `DMN` + `RuleSpeak`. **Com cliente:** revisar exemplos `Dado / Quando / Então` (ou `Example In / Out` em ETL/BI) antes de codificar.
-- **Arquivos correspondentes:** [`.github/ISSUE_TEMPLATE/vertical-slice.md`](./.github/ISSUE_TEMPLATE/vertical-slice.md), [`docs/specs/_template-feature.md`](./docs/specs/_template-feature.md), [`docs/specs/_template-rules-dmn.md`](./docs/specs/_template-rules-dmn.md) e [`docs/data/`](./docs/data/bus-matrix.md).
+- **Técnica principal:** **Solo:** *Example Mapping* (cartões de regra / exemplos / perguntas bloqueantes — "cartões vermelhos") → 6 padrões `EARS` + `Gherkin` (`Rule`/`Scenario`, heurística *"1922"* sem passos de UI) + higiene inspirada no `INCOSE GtWR v4` (**R1** frase atômica, **R19** evitar `e/ou`, **R24** evitar pronomes indefinidos). Para regras combinatórias densas, tabela `DMN` + invariantes no estilo `RuleSpeak®`. **Com cliente:** revisar exemplos `Dado / Quando / Então` (ou `example_in` / `example_out` em ETL/BI) antes de codificar.
+- **Arquivos correspondentes:** [`.github/ISSUE_TEMPLATE/vertical-slice.yml`](./.github/ISSUE_TEMPLATE/vertical-slice.yml), [`docs/specs/_template-feature.md`](./docs/specs/_template-feature.md), [`docs/specs/_template-rules-dmn.md`](./docs/specs/_template-rules-dmn.md) e [`docs/data/`](./docs/data/bus-matrix.md).
 - **Armadilha a evitar:** escrever especificações monolíticas para fatias futuras que ainda vão mudar.
 
 ## Etapa 5 — Arquitetura e Decisões (ADRs)
@@ -56,11 +57,46 @@ Três riscos dominam projetos solo: **escopo infinito (*scope creep*)**, **engen
 
 ## Etapa 6 — Verificação e Docs Vivas
 
-- **Objetivo (contínuo):** transformar os exemplos da Etapa 4 em **testes automatizados** (sua RTM viva) e manter glossário/arquitetura/ADRs sincronizados no mesmo commit.
-- **Quando parar:** [Gate 6 — Verificação e Docs Vivas](./checklists/quality-gates.md#gate-6--verificação-e-docs-vivas) verde.
-- **Técnica principal:** **Solo:** suíte automatizada cobrindo os cenários Gherkin/linhas da tabela DMN/`Example In-Out` do STTM + atualização de docs no mesmo PR/commit. **Com cliente:** homologação (UAT) usando exatamente os exemplos aprovados na Etapa 4.
-- **Arquivos correspondentes:** [`checklists/quality-gates.md`](./checklists/quality-gates.md) e a própria suíte de testes do projeto.
+- **Objetivo (contínuo):** transformar os exemplos da Etapa 4 em **testes automatizados** (sua matriz de rastreabilidade viva — *RTM viva*) e manter glossário, arquitetura (incluindo Runbook mínimo) e ADRs sincronizados no mesmo commit/PR.
+- **Quando parar:** [Gate 6 — Verificação e Docs Vivas](./checklists/quality-gates.md#gate-6--verificação-e-docs-vivas) verde + `just check` passando.
+- **Técnica principal:** **Solo:** suíte automatizada cobrindo os cenários Gherkin / linhas da tabela DMN / `example_in`-`example_out` do STTM + checklist de [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). **Com cliente:** homologação (UAT) usando exatamente os exemplos aprovados na Etapa 4.
+- **Arquivos correspondentes:** [`checklists/quality-gates.md`](./checklists/quality-gates.md), [`scripts/solo_kit.py`](./scripts/solo_kit.py) e a própria suíte de testes do projeto.
 - **Armadilha a evitar:** manter planilha manual de rastreabilidade separada do repositório — ela apodrece na primeira semana.
+
+---
+
+## Adoção em Projeto Existente (*Brownfield*)
+
+Se o repositório já tem código em andamento, **não** rode `just init-*` nem substitua seu `README.md`:
+
+1. Copie apenas `AGENTS.md`, `.agents/skills/`, `scripts/solo_kit.py`, `justfile` (ou mescle as receitas), `checklists/quality-gates.md`, `.github/PULL_REQUEST_TEMPLATE.md` e os Issue Forms `.yml`.
+2. Crie `docs/01-VISION.md`, `docs/02-GLOSSARY.md` e `docs/04-ARCHITECTURE.md` (adicione `docs/adr/`, `docs/specs/` ou `docs/data/` conforme precisar).
+3. Preencha primeiro **Non-Goals**, **10 termos existentes no código** e o **Runbook mínimo** (deploy, variáveis, backup).
+4. Não tente documentar todo o passado: documente regras, specs e ADRs **apenas** nas fatias e fronteiras que você tocar a partir de agora.
+5. Evite paridade funcional cega (*Feature Parity*) em migrações — triangule observação real, código e validação de negócio para descartar regras obsoletas antes de migrar.
+
+---
+
+## Cola de Comandos (`just` / `scripts/solo_kit.py`)
+
+Mantida aqui para continuar acessível mesmo depois que `just init-*` substituir o `README.md` pelo stub do seu projeto:
+
+```bash
+# Perfis (sem `just`, troque por `python3 scripts/solo_kit.py init <proto|product|data> ...`)
+just init-proto --dry-run    # prévia do Nível 1 (exige --force se docs/ tiver mudanças não commitadas)
+just init-product            # Nível 2: remove docs/data, docs/discovery, docs/examples e poda links/skills
+just init-data               # Nível 3: mantém todos os módulos (use --keep-examples para manter exemplos)
+
+# Geradores
+just new-adr "Título"        # cria docs/adr/NNNN-slug.md e atualiza docs/adr/README.md
+just new-spec "Nome"         # cria docs/specs/<slug>.md (EARS + Gherkin)
+just new-dmn "Política"      # cria docs/specs/<slug>-rules.md (tabela DMN)
+
+# Verificação offline (links, âncoras, e/ou, CSV STTM RFC 4180, ODCS v3.2.0, índice de ADRs, skills)
+just check
+just check --strict-odcs     # exige `datacontract` CLI instalada para validação JSON Schema oficial
+just check --wiki <caminho>  # valida também links e caminhos do repo citados no clone local da Wiki
+```
 
 ---
 
@@ -69,12 +105,13 @@ Três riscos dominam projetos solo: **escopo infinito (*scope creep*)**, **engen
 - **Dados / ETL / BI (`docs/data/`):**
   - Comece pelas **decisões de negócio** (`Kimball Design Tip #110`), nunca pedindo "lista de campos".
   - Faça *data profiling* na origem antes de fechar regras de transformação.
-  - No **STTM** ([`sttm-template.csv`](./docs/data/sttm-template.csv)), parta sempre do **destino** para não omitir colunas obrigatórias sem origem evidente.
-  - Use **`ODCS v3.2.0`** ([`data-contract-template.yaml`](./docs/data/data-contract-template.yaml)): a antiga *Data Contract Specification* (`datacontract-specification.com`) foi oficialmente descontinuada (*deprecated*) em favor do ODCS.
+  - No **STTM** ([`sttm-template.csv`](./docs/data/sttm-template.csv), padrão `RFC 4180`), parta sempre do **destino** para não omitir colunas obrigatórias sem origem evidente.
+  - Use **`ODCS v3.2.0`** ([`data-contract-template.yaml`](./docs/data/data-contract-template.yaml)): coloque regras de coluna (`nullValues`, `invalidValues` + `arguments.validValues`) em `schema[].properties[].quality[]` (não use `column:` no nível da tabela). A antiga *Data Contract Specification* (`datacontract-specification.com`) foi oficialmente descontinuada (*deprecated*) em favor do ODCS.
+  - KPIs em `bus-matrix.md` seguem a lógica de definição única inspirada em `MetricFlow` (dbt).
 - **Regras Densas (`docs/specs/_template-rules-dmn.md`):**
-  - Em tabelas **DMN**, prefira *Hit Policy* `Priority` a `First` para manter ordenação explícita contra conflitos.
+  - Em tabelas **DMN** (`OMG DMN v1.6`), prefira *Hit Policy* `Priority` a `First` para manter ordenação explícita contra conflitos.
   - Os kits gratuitos do **RuleSpeak®** cobrem EN/ES/DE/FR/NL/NO/PL (sem versão oficial em PT na pesquisa de referência); adapte as frases declarativas mantendo sujeito explícito e obrigação única.
-- **Sistemas Legados (*Brownfield*):** evite paridade funcional cega (*Feature Parity*) — triangule observação real, código e validação com quem conhece o negócio para descartar regras obsoletas antes de migrar.
+- **Exemplo completo:** consulte [`docs/examples/mini-pedidos/README.md`](./docs/examples/mini-pedidos/README.md) para ver Visão, Glossário, Spec/Gherkin, ADR e teste automatizado conectados no mesmo domínio do exemplo `fct_pedidos`.
 
 ---
 

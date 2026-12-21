@@ -1,6 +1,6 @@
 # Regras de Decisão — [Nome da Política]
 
-<!-- Para lógica combinatória densa (preço, imposto, elegibilidade, comissão, alçadas). -->
+<!-- Para lógica combinatória densa (preço, imposto, elegibilidade, comissão, alçadas). Crie via `just new-dmn "Nome da Política"`. -->
 
 ## Escopo e Contexto
 
@@ -10,9 +10,9 @@
 - **Fonte legal / comercial (se houver):**
 - **Glossário:** [docs/02-GLOSSARY.md](../02-GLOSSARY.md)
 
-## Invariantes Declarativas (estilo RuleSpeak)
+## Regras Declarativas
 
-<!-- Frases curtas, declarativas e independentes de UI (BR-XXX). Evite passos procedurais. -->
+<!-- Frases curtas e independentes de tela (BR-XXX). Evite passos procedurais. -->
 
 - **BR-001:** Um `<objeto>` deve sempre `<obrigação>` quando `<condição>`.
 - **BR-002:** Um `<objeto>` não pode `<proibição>` se `<condição>`.
@@ -33,7 +33,7 @@
 
 ## Caminho de Violação / Exceção
 
-<!-- Especifique exatamente o que acontece quando uma invariante é violada ou nenhuma regra casa. -->
+<!-- Especifique exatamente o que acontece quando uma regra é violada ou nenhuma linha casa. -->
 
 | ID | Condição de Violação | Ação / Código de Erro | Mensagem / Log Esperado |
 | --- | --- | --- | --- |

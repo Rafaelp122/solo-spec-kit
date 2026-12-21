@@ -1,3 +1,5 @@
 target_table,target_column,data_type,nullable,source_system,source_table,source_column,transformation_rule,default_if_null,example_in,example_out,owner_status
-fct_pedidos,valor_liquido_brl,"DECIMAL(12,2)",false,erp,orders,net_amount_cents,"Converter centavos para reais (valor / 100.0) e arredondar para 2 casas",0.00,15990,159.90,rafael:rascunho
-fct_pedidos,status_pedido,VARCHAR(20),false,erp,orders,status_code,"Mapear: 1->pendente, 2->pago, 3->cancelado; rejeitar demais códigos",desconhecido,2,pago,rafael:validado
+fct_pedidos,pedido_id,VARCHAR(64),false,erp,orders,order_id,"Manter identificador original sem espaços nas bordas (TRIM); rejeitar nulo ou vazio","",ORD-0001,ORD-0001,seu-usuario:validado
+fct_pedidos,valor_liquido_brl,"DECIMAL(12,2)",false,erp,orders,net_amount_cents,"Converter centavos para reais (valor / 100.0) e arredondar para 2 casas; rejeitar negativo","",15990,159.90,seu-usuario:rascunho
+fct_pedidos,status_pedido,VARCHAR(20),false,erp,orders,status_code,"Mapear: 1->pendente, 2->pago, 3->cancelado; rejeitar demais códigos","",2,pago,seu-usuario:validado
+fct_pedidos,atualizado_em,TIMESTAMPTZ,false,erp,orders,updated_at,"Converter fuso da origem para UTC","",2026-01-15T10:30:00-03:00,2026-01-15T13:30:00Z,seu-usuario:rascunho

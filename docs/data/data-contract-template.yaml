@@ -1,5 +1,6 @@
 # Esqueleto mínimo compatível com Open Data Contract Standard (ODCS v3.2.0).
 # Nota: a antiga datacontract-specification.com foi descontinuada em favor do ODCS v3.2.0.
+# Regras de coluna ficam dentro de schema[].properties[].quality[] (evite `column:` no nível da tabela).
 apiVersion: v3.2.0
 kind: DataContract
 id: urn:datacontract:dominio:nome-dataset
@@ -16,7 +17,15 @@ team:
       name: Seu Nome
       role: Data Product Owner
 
-# Esquema lógico/físico e regras de qualidade executáveis por tabela.
+# Opcional: descomente e ajuste quando conectar a uma CLI de validação (`datacontract test`).
+# servers:
+#   - server: production
+#     type: postgres
+#     host: seu-host
+#     database: analytics
+#     schema: analytics
+
+# Esquema lógico/físico e regras de qualidade executáveis por coluna e tabela.
 schema:
   - name: fct_pedidos
     physicalName: analytics.fct_pedidos
@@ -28,6 +37,11 @@ schema:
         required: true
         primaryKey: true
         description: Identificador único do pedido no sistema de origem.
+        quality:
+          - type: library
+            metric: nullValues
+            mustBe: 0
+            description: Chave primária nunca pode conter nulos.
       - name: valor_liquido_brl
         logicalType: number
         physicalType: decimal(12,2)
@@ -38,25 +52,30 @@ schema:
         physicalType: varchar(20)
         required: true
         description: "Situação normalizada: pendente, pago ou cancelado."
+        quality:
+          - type: library
+            metric: invalidValues
+            arguments:
+              validValues:
+                - pendente
+                - pago
+                - cancelado
+            mustBe: 0
+            description: Aceita apenas pendente, pago ou cancelado.
       - name: atualizado_em
         logicalType: timestamp
         physicalType: timestamptz
         required: true
         description: Momento UTC da última atualização do registro.
     quality:
-      - type: library
-        metric: nullValues
-        column: pedido_id
-        mustBe: 0
-        description: Chave primária nunca pode conter nulos.
       - type: sql
         query: SELECT COUNT(*) FROM analytics.fct_pedidos WHERE valor_liquido_brl < 0
         mustBe: 0
         description: Valor líquido não pode ser negativo.
 
-# SLAs de atualização (freshness/latency) e disponibilidade.
+# SLAs de atualização (latency/atraso máximo) e disponibilidade.
 slaProperties:
-  - property: latency # freshness/atraso máximo de carga (chave padrão ODCS v3.2.0)
+  - property: latency
     value: 1
     unit: d
     element: fct_pedidos.atualizado_em

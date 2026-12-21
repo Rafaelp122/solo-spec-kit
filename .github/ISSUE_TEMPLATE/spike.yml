@@ -1,0 +1,53 @@
+name: Spike Técnico
+description: Investigação curta com limite rígido de tempo para destravar uma incerteza.
+title: "[spike] "
+labels: ["spike"]
+body:
+  - type: textarea
+    id: pergunta
+    attributes:
+      label: Pergunta a Responder
+      description: 1 pergunta objetiva que pode ser respondida com sim/não, métrica ou comparação.
+      placeholder: "Ex.: A API X suporta paginação por cursor com filtro por data de atualização?"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: timebox
+    attributes:
+      label: Timebox Rígido
+      description: Quando o tempo acabar, pare e decida com o que descobriu.
+      options:
+        - 2 h
+        - 4 h
+        - 6 h
+        - 8 h
+    validations:
+      required: true
+
+  - type: textarea
+    id: hipotese
+    attributes:
+      label: Hipótese
+      description: O que você espera encontrar ou confirmar?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: parada
+    attributes:
+      label: Critério de Parada
+      options:
+        - label: Pergunta respondida com evidência (teste, benchmark, doc oficial ou amostra real).
+        - label: Ou timebox esgotado — risco remanescente registrado e decisão tomada.
+
+  - type: checkboxes
+    id: saida
+    attributes:
+      label: Artefato de Saída Esperado
+      description: Marque pelo menos 1 destino (código descartável sozinho não é saída).
+      options:
+        - label: Novo ADR em `docs/adr/` (regra dos 3 meses)
+        - label: Atualização em `docs/03-ROADMAP.md` (nova fatia ou corte de escopo)
+        - label: Atualização em `docs/01-VISION.md` (risco/premissa validada ou Non-Goal)
+        - label: Descarte documentado em comentário nesta Issue

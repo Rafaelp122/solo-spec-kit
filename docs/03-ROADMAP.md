@@ -1,6 +1,6 @@
 # Roadmap — Story Map e Fatias Verticais
 
-<!-- Timebox: 30–45 min. Separe claramente o MVP (Walking Skeleton) do Estacionamento pós-v1. -->
+<!-- Timebox: 30–45 min. Separe claramente o MVP (primeira entrega utilizável ponta a ponta) do estacionamento pós-v1. -->
 
 ## Espinha Dorsal da Jornada (Backbone)
 
@@ -11,18 +11,19 @@
 3. **Etapa 3:**
 4. **Etapa 4:**
 
-## Linha de Corte do MVP (Walking Skeleton)
+## Linha de Corte do MVP
 
 <!-- Cada fatia deve atravessar o sistema ponta a ponta, gerar valor observável e caber em 1 a 3 dias. -->
+<!-- Status de execução vive nas GitHub Issues (fonte única de verdade — não duplique status aqui). -->
 <!-- Cola rápida SPIDR para quebrar fatias grandes: -->
-<!-- S = Spike (investigação curta) | P = Paths (caminhos alternativos) | I = Interfaces (UI simples primeiro) -->
+<!-- S = Spike (investigação curta) | P = Paths (caminhos alternativos) | I = Interfaces (interface simples primeiro) -->
 <!-- D = Data (subconjunto de dados) | R = Rules (relaxar regras secundárias primeiro) -->
 
-| Ordem | Etapa da Espinha | Fatia Vertical (1–3 dias) | Critério de Saída Observável | Issue / Spec | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | | | | | `todo` |
-| 2 | | | | | `todo` |
-| 3 | | | | | `todo` |
+| Ordem | Etapa da Espinha | Fatia Vertical (1–3 dias) | Critério de Saída Observável | Issue / Spec |
+| --- | --- | --- | --- | --- |
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
 
 ---
 

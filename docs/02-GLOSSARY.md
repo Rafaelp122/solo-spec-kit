@@ -19,5 +19,5 @@
 <!-- Um termo com significados distintos em módulos diferentes exige uma linha por contexto. -->
 
 - Use o **mesmo termo** em Issues, specs, tabelas, endpoints, testes e código.
-- Se precisar de alertas automáticos na IDE, espelhe os termos em YAML no formato [Contextive](../PLAYBOOK.md#2-descoberta-de-domínio-e-ddd-estratégico).
 - Antes de encerrar uma fatia, revise se algum termo novo apareceu ou mudou de sentido.
+- *(Opcional)* Para alertas automáticos de termos na IDE, veja a referência no [PLAYBOOK.md](../PLAYBOOK.md#etapa-2--descoberta-de-domínio).

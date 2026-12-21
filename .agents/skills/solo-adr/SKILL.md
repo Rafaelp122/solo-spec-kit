@@ -6,7 +6,7 @@ description: >-
   hosting/integration trade-offs).
 ---
 
-# `solo-adr` — Decisões Arquiteturais (`MADR v4.0.0`)
+# `solo-adr` — Decisões Arquiteturais
 
 Princípio: **só crie um ADR se passar na regra dos "3 meses"**. Decisões aceitas são imutáveis (*append-only*).
 
@@ -22,21 +22,21 @@ Antes de criar qualquer arquivo, pergunte:
 ## Passo a passo
 
 1. **Verifique se `docs/adr/` existe** (se foi removido em perfil Nível 1 por `just init-proto`, avise o usuário em vez de recriar sem pedir).
-2. **Crie pelo `justfile`:** execute `just new-adr "Titulo curto"` (gera `docs/adr/NNNN-slug.md` a partir de [docs/adr/0000-template.md](../../../docs/adr/0000-template.md), ≤ 35 linhas, com data atual e numeração sequencial). Sem `just`, copie o template manualmente.
+2. **Crie pelo `justfile`:** execute `just new-adr "Titulo curto"` (ou `python3 scripts/solo_kit.py new-adr "Titulo curto"`). O comando gera `docs/adr/NNNN-slug.md` a partir de [docs/adr/0000-template.md](../../../docs/adr/0000-template.md) com data atual, numeração sequencial e **já insere a linha em [docs/adr/README.md](../../../docs/adr/README.md)**.
 3. **Preencha todos os blocos com objetividade:**
-   - **Status:** `Proposed` (ou `Accepted` se já validado).
+   - **Status:** `Proposed` (ou `Accepted` se já validado — atualize também a coluna Status em `docs/adr/README.md`).
    - **Contexto e Problema:** 2–3 frases sobre o problema e o que forçou a decisão agora.
-   - **Decision Drivers:** ligue aos RNFs ou requisitos reais (ex.: `RNF-01` em [docs/04-ARCHITECTURE.md](../../../docs/04-ARCHITECTURE.md) ou [docs/01-VISION.md](../../../docs/01-VISION.md)).
+   - **Motivadores (Decision Drivers):** ligue aos RNFs ou requisitos reais (ex.: `RNF-01` em [docs/04-ARCHITECTURE.md](../../../docs/04-ARCHITECTURE.md) ou [docs/01-VISION.md](../../../docs/01-VISION.md)) e preencha a coluna `Motivador` no índice `docs/adr/README.md`.
    - **Opções Consideradas:** **mínimo 2** opções reais com *trade-off* honesto.
-   - **Decisão e Justificativa:** escolha explícita ligada aos drivers.
+   - **Decisão e Justificativa:** escolha explícita ligada aos motivadores.
    - **Consequências:** boas **e** ruins/custos assumidos.
-   - **Confirmation:** como verificar no código, teste ou revisão que a decisão continua valendo.
-4. **Atualize o índice** em [docs/adr/README.md](../../../docs/adr/README.md) no mesmo commit.
-5. **Para substituir um ADR antigo:** **nunca** apague nem reescreva um ADR `Accepted`. Mude apenas o status do antigo para `Superseded by NNNN` e crie o novo ADR referenciando o anterior.
+   - **Como Verificar (Confirmation):** como confirmar no código, teste ou revisão que a decisão continua valendo.
+4. **Para substituir um ADR antigo:** **nunca** apague nem reescreva um ADR `Accepted`. Mude apenas o status do antigo para `Superseded by NNNN` (no arquivo e no índice) e crie o novo ADR referenciando o anterior.
+5. **Rode `just check`** para confirmar o índice de ADRs e os links.
 
 ## Erros comuns
 
 - Abrir ADR para escolha trivial que falha na regra dos 3 meses.
 - Listar só 1 opção ou omitir consequências negativas.
-- Deixar **Decision Drivers** ou **Confirmation** vazios.
+- Deixar **Motivadores** ou **Como Verificar** vazios (ou esquecer de trocar `_preencher_` na coluna `Motivador` de `docs/adr/README.md`).
 - Editar um ADR `Accepted` em vez de criar um novo e marcar `Superseded`.

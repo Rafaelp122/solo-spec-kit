@@ -1,6 +1,6 @@
 # Spec de Fatia — [Nome da Feature]
 
-<!-- Uso Just-in-Time: crie apenas para fluxos não triviais que não cabem numa Issue (15–30 min). -->
+<!-- Uso Just-in-Time: crie via `just new-spec "Nome"` apenas para fluxos não triviais que não cabem numa Issue (15–30 min). -->
 
 ## Objetivo da Fatia
 
@@ -8,7 +8,7 @@
 
 - **Issue:** `#___`
 - **Resumo:**
-- **Glossário afetado:** <!-- Liste termos novos/alterados para atualizar em ../02-GLOSSARY.md -->
+- **Glossário afetado:** <!-- Liste termos novos ou alterados para atualizar em ../02-GLOSSARY.md -->
 
 ## Regras de Negócio (EARS)
 
@@ -17,12 +17,13 @@
 - **BR-01 (Sempre):** O sistema deve ...
 - **BR-02 (Quando — evento):** Quando <evento>, o sistema deve ...
 - **BR-03 (Enquanto — estado):** Enquanto <estado>, o sistema deve ...
-- **BR-04 (Se... então — indesejado):** Se <condição indesejada>, então o sistema deve ...
+- **BR-04 (Se... então — exceção):** Se <condição indesejada>, então o sistema deve ...
 - **BR-05 (Onde — opcional):** Onde <recurso opcional estiver ativo>, o sistema deve ...
+- **BR-06 (Complexo — estado + evento):** Enquanto <estado>, quando <evento>, o sistema deve ...
 
 ## Exemplos Concretos (Gherkin)
 
-<!-- Heurística "1922": descreva comportamento de negócio, nunca cliques/telas de UI. -->
+<!-- Descreva comportamento de negócio, nunca cliques ou telas. -->
 <!-- Equivalentes EN: Feature / Rule / Scenario / Given / When / Then. -->
 
 ```gherkin
@@ -42,9 +43,9 @@ Funcionalidade: [Nome da fatia]
       Então ...
 ```
 
-## Perguntas em Aberto (Cartões Vermelhos)
+## Perguntas em Aberto
 
-<!-- Dúvidas sem resposta (Example Mapping). Não codifique enquanto houver bloqueio aqui. -->
+<!-- Não codifique enquanto houver pergunta bloqueante sem resposta aqui. -->
 
 - [ ] **P-01:** <!-- Quem responde / prazo -->
 
