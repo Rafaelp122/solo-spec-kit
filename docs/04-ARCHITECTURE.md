@@ -4,53 +4,46 @@
 
 ## Diagrama de Contexto e Módulos
 
-<!-- Substitua os nós abaixo pelos seus módulos internos e sistemas externos reais. -->
-
 ```mermaid
 flowchart LR
-    U["Usuário"] --> APP["Módulo Core"]
-    APP --> DB[("Banco de Dados")]
-    APP --> EXT["API / Sistema Externo"]
-    PIPE["Pipeline / Job"] --> DB
+    U["Usuário / Cliente"] --> APP["Módulo Core (API / Web / CLI / Lib)"]
+    APP --> DB[("Persistência / Arquivo")]
+    APP --> EXT["Sistema Externo (se houver)"]
 ```
 
 ## Mapa de Fronteiras e Integrações
 
-<!-- Registre apenas fronteiras reais entre módulos, APIs, filas ou pipelines de dados. -->
+<!-- Registre apenas fronteiras reais entre módulos, APIs públicas, CLIs, filas ou pipelines. -->
 
 | Origem → Destino | Direção | Modo | Tipo de Contrato | Link / Local do Contrato |
 | --- | --- | --- | --- | --- |
-| _Ex.: Web → API Core_ | _Entrada_ | _Síncrono (HTTP)_ | _OpenAPI v3.1_ | _ex.: `openapi.yaml`_ |
-| _Ex.: ERP → DW_ | _Entrada_ | _Lote (diário)_ | _ODCS v3.2.0_ | _ex.: `./data/data-contract-template.yaml`_ |
+| _Ex.: Frontend → API Core_ | _Entrada_ | _Síncrono (HTTP)_ | _OpenAPI v3.1_ | _ex.: `openapi.yaml`_ |
+| _Ex.: Usuário → CLI_ | _Entrada_ | _Flags / stdin / stdout_ | _Exit codes + `--help`_ | _ex.: `README.md`_ |
+| _Ex.: ERP → DW (extra `data/`)_ | _Entrada_ | _Lote (diário)_ | _ODCS v3.2.0_ | _ex.: `docs/data/data-contract-template.yaml`_ |
 | | | | | |
-
-<!-- Modos comuns: Síncrono (HTTP/RPC) | Evento/Fila (AsyncAPI v3.x) | Lote/ETL (ODCS v3.2.0 / STTM) -->
 
 ## Requisitos Não Funcionais de Sobrevivência (RNFs)
 
-<!-- Foque no que realmente dói solo: custo, segurança/LGPD, backup, latência mínima e manutenção. -->
-<!-- Formato Condição → Meta verificável. Evite palavras vagas como "rápido" ou "escalável". -->
+<!-- Adapte ao seu domínio (Web/API, CLI, Biblioteca ou Dados/ETL) no formato Condição → Meta verificável. -->
 
 | ID | Categoria | Condição / Estímulo | Meta Verificável | Como Validar |
 | --- | --- | --- | --- | --- |
 | `RNF-01` | _Custo_ | Operação normal da v1 | Infra + APIs ≤ R$ ___/mês | Fatura / alerta de orçamento |
-| `RNF-02` | _Segurança_ | Requisição não autenticada ou acesso entre contas | 100% bloqueado (HTTP 401/403) + dados pessoais conforme LGPD | Teste automatizado |
-| `RNF-03` | _Confiabilidade_ | Falha de banco ou erro destrutivo | Backup diário; perda máx. ≤ 24 h (RPO); retorno ≤ 2 h (RTO) | Teste de restauração |
-| `RNF-04` | _Desempenho_ | Fluxo principal com volume real da v1 | p95 ≤ ___ ms para ___ req/min (ou batch ≤ ___ min) | Teste/medição local |
-| `RNF-05` | _Manutenção_ | Mudança de regra ou retorno após 90 dias | Setup local ≤ 10 min; testes críticos em ≤ 60 s | Execução em máquina limpa |
+| `RNF-02` | _Segurança_ | Acesso indevido ou segredo exposto | Web/API: 100% bloqueado (401/403) + LGPD; CLI/Lib: zero segredos em logs/repo | Teste automatizado |
+| `RNF-03` | _Confiabilidade_ | Falha de banco, arquivo ou release quebrado | Web/Dados: backup diário (RPO ≤ 24 h / RTO ≤ 2 h); Lib/CLI: rollback/SemVer sem quebrar API | Teste de restore ou CI |
+| `RNF-04` | _Desempenho_ | Fluxo principal com volume real da v1 | p95 ≤ ___ ms (API) ou comando ≤ ___ s (CLI) ou carga ≤ ___ min (ETL) | Teste/medição local |
+| `RNF-05` | _Manutenção_ | Retorno após 90 dias | Setup local ≤ 10 min; testes críticos em ≤ 60 s | Execução em máquina limpa |
 
 ## Operação e Runbook Mínimo
 
-<!-- Preencha antes do primeiro deploy. Nunca coloque valores de segredos aqui — apenas nomes de variáveis. -->
+<!-- Preencha antes do primeiro deploy ou publicação de pacote. Nunca grave valores de segredos aqui — apenas nomes de variáveis. -->
 
-- **Ambiente / Deploy:** <!-- onde roda e como publicar (comando ou workflow) -->
-- **Variáveis de ambiente obrigatórias:** <!-- ex.: DATABASE_URL, APP_SECRET_KEY -->
-- **Backup e restauração:** <!-- frequência, comando de restore e data do último teste real -->
+- **Ambiente / Deploy / Release:** <!-- onde roda e como publicar (API, CLI, pacote PyPI/npm ou pipeline) -->
+- **Variáveis de ambiente obrigatórias:** <!-- ex.: DATABASE_URL, APP_SECRET_KEY (ou "nenhuma") -->
+- **Backup, restauração ou rollback:** <!-- comando de restore/rollback e data do último teste real -->
 - **Logs, erros e alerta de custo:** <!-- onde olhar quando quebrar e limite de alerta mensal -->
 
 ## Decisões Estruturais (ADRs)
-
-<!-- Não duplique decisões aqui: linke para ./adr/README.md. -->
 
 - Índice de ADRs: [docs/adr/README.md](./adr/README.md)
 - Glossário e fronteiras de linguagem: [docs/02-GLOSSARY.md](./02-GLOSSARY.md)

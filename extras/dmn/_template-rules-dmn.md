@@ -1,6 +1,6 @@
 # Regras de Decisão — [Nome da Política]
 
-<!-- Para lógica combinatória densa (preço, imposto, elegibilidade, comissão, alçadas). Crie via `just new-dmn "Nome da Política"`. -->
+<!-- Para lógica combinatória densa (preço, imposto, elegibilidade, comissão, alçadas). Ative com `just add-dmn` e crie via `just new-dmn "Nome da Política"`. -->
 
 ## Escopo e Contexto
 
@@ -8,7 +8,7 @@
 
 - **Contexto / Módulo:**
 - **Fonte legal / comercial (se houver):**
-- **Glossário:** [docs/02-GLOSSARY.md](../02-GLOSSARY.md)
+- **Glossário:** `docs/02-GLOSSARY.md`
 
 ## Regras Declarativas
 

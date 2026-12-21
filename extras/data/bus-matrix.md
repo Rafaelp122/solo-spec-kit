@@ -1,6 +1,6 @@
 # Matriz Bus e Catálogo de KPIs
 
-<!-- Módulo opcional de dados/BI. Apague docs/data/ se não usar (ou rode `just init-product`). -->
+<!-- Módulo opcional de dados/BI. Ative em docs/data/ com `just add-data`. -->
 
 ## Matriz Bus Simplificada (Processos × Dimensões Conformadas)
 

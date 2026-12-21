@@ -24,8 +24,8 @@ Escolhemos **Opção B**, porque um erro silencioso com `"desconhecido"` esconde
 ## Consequências
 
 - **Boas:** falhas aparecem imediatamente; o contrato ODCS e o STTM permanecem idênticos.
-- **Ruins / Trade-offs:** exige monitoramento de rejeição e atualização rápida quando o ERP criar novo status legítimo.
+- **Ruins / Trade-offs:** exige monitoramento de rejeição e atualização do mapeamento antes do próximo ciclo diário quando o ERP criar novo status legítimo.
 
 ## Como Verificar (Confirmation)
 
-Teste automatizado `test_rejeita_status_invalido` e regra `invalidValues` em `schema[].properties[status_pedido].quality[]` no contrato ODCS.
+Teste automatizado `test_rejeita_status_invalido` e regra `invalidValues` em `schema[].properties[].quality[]` (campo `status_pedido`) no contrato ODCS.

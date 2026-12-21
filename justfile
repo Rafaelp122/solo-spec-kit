@@ -1,16 +1,16 @@
 set positional-arguments := true
 
-# Nível 1 (Protótipo / Spike) — opcional; use --dry-run para simular ou --force se já editou docs/.
-init-proto *args:
-    python3 scripts/solo_kit.py init proto "$@"
+# Ativa módulo opcional de Dados/BI (cópia aditiva de extras/data/).
+add-data *args:
+    python3 scripts/solo_kit.py add-data "$@"
 
-# Nível 2 (Produto Solo / Portfólio) — remove docs/data, docs/discovery e docs/examples, ajustando links e skills.
-init-product *args:
-    python3 scripts/solo_kit.py init product "$@"
+# Ativa roteiro opcional de entrevista e observação (extras/discovery/).
+add-discovery *args:
+    python3 scripts/solo_kit.py add-discovery "$@"
 
-# Nível 3 (Cliente Externo / Dados & BI) — mantém todos os módulos e remove apenas docs/examples (salvo --keep-examples).
-init-data *args:
-    python3 scripts/solo_kit.py init data "$@"
+# Ativa template opcional de tabela de decisão DMN (extras/dmn/).
+add-dmn *args:
+    python3 scripts/solo_kit.py add-dmn "$@"
 
 # Cria novo ADR numerado e atualiza docs/adr/README.md.
 new-adr title:
@@ -20,10 +20,14 @@ new-adr title:
 new-spec name:
     python3 scripts/solo_kit.py new-spec "$1"
 
-# Cria nova tabela de decisão (DMN) a partir de docs/specs/_template-rules-dmn.md.
+# Cria nova tabela de decisão DMN (rode `just add-dmn` antes).
 new-dmn name:
     python3 scripts/solo_kit.py new-dmn "$1"
 
-# Valida links internos, higiene textual, CSV STTM, contratos ODCS, índice de ADRs, skills (e --wiki opcional).
+# Executa a suíte de testes unitários do solo_kit (stdlib pura).
+test:
+    python3 -m unittest discover -s tests -v
+
+# Valida links internos, âncoras, higiene textual, CSV STTM, ODCS básico, índice de ADRs e skills.
 check *args:
     python3 scripts/solo_kit.py check "$@"

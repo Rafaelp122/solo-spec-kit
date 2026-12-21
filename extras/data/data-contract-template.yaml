@@ -36,7 +36,7 @@ schema:
         physicalType: varchar(64)
         required: true
         primaryKey: true
-        description: Identificador único do pedido no sistema de origem.
+        description: Identificador único do pedido no sistema de origem (sem espaços nas bordas e não vazio).
         quality:
           - type: library
             metric: nullValues
@@ -72,6 +72,10 @@ schema:
         query: SELECT COUNT(*) FROM analytics.fct_pedidos WHERE valor_liquido_brl < 0
         mustBe: 0
         description: Valor líquido não pode ser negativo.
+      - type: sql
+        query: SELECT COUNT(*) FROM analytics.fct_pedidos WHERE TRIM(pedido_id) = ''
+        mustBe: 0
+        description: Chave primária não pode ser string vazia.
 
 # SLAs de atualização (latency/atraso máximo) e disponibilidade.
 slaProperties:

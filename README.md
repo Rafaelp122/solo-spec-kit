@@ -1,56 +1,49 @@
-# solo-spec-kit (v0.2)
+# solo-spec-kit (v0.3)
 
-Template GitHub (*Docs-as-Code*) em PT-BR para descoberta, especificação *Just-in-Time* e decisões arquiteturais em **projetos solo** — tanto software/web quanto pipelines de dados/BI. Funciona especialmente bem como **harness de contexto para agentes de IA**, mantendo regras curtas (1–2 telas por arquivo) e verificação automática leve (`just check`). A teoria e as referências de normas ficam isoladas no [`PLAYBOOK.md`](./PLAYBOOK.md).
+Template GitHub (*Docs-as-Code*) em PT-BR para iniciar e evoluir **projetos solo** — Web/Backend, Fullstack, CLIs, Bibliotecas e (opcionalmente) Dados/BI — sem burocracia de equipe e com um **harness leve para agentes de IA**.
 
-> **Novo na área?** Consulte o [Guia de Termos na Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) *(não é copiado ao usar o template)* e o exemplo completo em [`docs/examples/mini-pedidos/`](./docs/examples/mini-pedidos/README.md).
+- **Núcleo único e enxuto** na raiz: comece a codificar em **15–30 min** (protótipo/CLI) ou **1–3 h** (produto contínuo), sem rodar script destrutivo de poda.
+- **Zero dependências externas** no núcleo: `scripts/solo_kit.py` e `tests/` usam apenas `stdlib` do Python 3.12.
+- **Módulos especializados em [`extras/`](./extras/README.md):** ative Dados/BI (`ODCS v3.2.0` + STTM), Discovery ou tabelas DMN sob demanda com cópia aditiva.
 
-## 1. Escolha seu Perfil de Rigor
+> **Exemplos completos ponta a ponta:** [Web / Backend — `mini-api-cupons`](./docs/examples/mini-api-cupons/README.md) · [Dados / BI — `mini-pedidos`](./extras/data/example-mini-pedidos/README.md) · [Guia de Termos na Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) *(não é copiada ao usar o template)*.
 
-Após clicar em **"Use this template"**, escolha o nível abaixo (o comando poda arquivos, links e skills automaticamente com trava de segurança — sem apagar alterações não commitadas em `docs/`):
-
-| Perfil | Quando usar | Arquivos ativos | Teto pré-código |
-| --- | --- | --- | --- |
-| **Nível 1 — Protótipo / Spike** *(opcional)* | Para spike de 30 min, um `README.md` curto basta. Use este perfil só se quiser `AGENTS.md`, Issue Forms e `just check` prontos. | [`docs/01-VISION.md`](./docs/01-VISION.md) + Issue Forms ([`vertical-slice.yml`](./.github/ISSUE_TEMPLATE/vertical-slice.yml) / [`spike.yml`](./.github/ISSUE_TEMPLATE/spike.yml)) | 30–60 min |
-| **Nível 2 — Produto Solo / Portfólio** | SaaS, app web/backend contínuo ou projeto de portfólio | Nível 1 + [`docs/02-GLOSSARY.md`](./docs/02-GLOSSARY.md), [`docs/03-ROADMAP.md`](./docs/03-ROADMAP.md), [`docs/04-ARCHITECTURE.md`](./docs/04-ARCHITECTURE.md) (inclui Runbook mínimo), [`docs/adr/`](./docs/adr/README.md) e [`docs/specs/`](./docs/specs/_template-feature.md) | 3–5 h (1 fim de semana) |
-| **Nível 3 — Cliente Externo ou Dados / BI** | Freelance, automação para negócio, Data Warehouse ou BI | Nível 2 + [`docs/discovery/interview-script.md`](./docs/discovery/interview-script.md), [`docs/data/`](./docs/data/bus-matrix.md) (Bus Matrix, STTM, ODCS v3.2.0) e aceite formal nos Gates 1, 4 e 6 | 1–2 dias intercalados |
-
-> **Projeto já existente (*Brownfield*)?** Não rode `init-*` nem sobrescreva seu `README.md`. Siga o roteiro incremental em [`PLAYBOOK.md`](./PLAYBOOK.md#adoção-em-projeto-existente-brownfield).
-
-## 2. Fluxo das 6 Etapas (Duas Velocidades)
+## 1. Fluxo das 6 Etapas
 
 ```mermaid
 flowchart LR
     subgraph V1["Uma vez por iniciativa"]
-        E1["1. Enquadramento\n01-VISION.md"] --> E2["2. Domínio\n02-GLOSSARY.md\n04-ARCHITECTURE.md"]
+        E1["1. Enquadramento\n01-VISION.md"] --> E2["2. Domínio e RNFs\n02-GLOSSARY.md\n04-ARCHITECTURE.md"]
         E2 --> E3["3. Recorte\n03-ROADMAP.md"]
     end
-    subgraph V2["Iterativo por fatia vertical"]
-        E4["4. Spec Just-in-Time\nIssue / specs/"] --> E5["5. Decisões\nadr/"]
+    subgraph V2["Por fatia / mudança / bug"]
+        E4["4. Spec / Delta / Bug\nIssue ou specs/"] --> E5["5. Decisões\nadr/ (3 meses)"]
         E5 --> E6["6. Verificação Viva\nTestes + just check"]
-        E6 -. "próxima fatia" .-> E4
+        E6 -. "próxima entrega" .-> E4
     end
     E3 --> E4
 ```
 
-## 3. Como Iniciar e Verificar
+## 2. Como Começar
 
-Com `just` instalado *(sem `just`, troque `just <receita>` por `python3 scripts/solo_kit.py <subcomando>`)*:
+Clique em **"Use this template"** no GitHub (ou siga o roteiro *Brownfield* no [`PLAYBOOK.md`](./PLAYBOOK.md#adoção-em-projeto-existente-brownfield)) e use os comandos com `just` *(sem `just`, troque `just <receita>` por `python3 scripts/solo_kit.py <subcomando>`)*:
 
 ```bash
-# 1. Simule e aplique UM perfil (trava se houver alterações não commitadas em docs/):
-just init-proto --dry-run    # prévia do Nível 1 (use --force só se quiser sobrescrever)
-# just init-proto            # Nível 1: mantém 01-VISION.md, checklist enxuto, Issue/PR templates
-# just init-product          # Nível 2: remove docs/data, docs/discovery e docs/examples
-# just init-data             # Nível 3: mantém todos os módulos (remove docs/examples; use --keep-examples para manter)
+# 1. (Opcional) Ative extras de forma aditiva (aceita --dry-run):
+just add-data                     # Dados/BI: Bus Matrix, STTM, ODCS v3.2.0 + ref. na skill
+just add-discovery                # Roteiro de entrevista e observação (45 min)
+just add-dmn                      # Template de tabela de decisão (DMN)
 
 # 2. Crie artefatos sob demanda:
-just new-adr "Autenticacao JWT"     # cria docs/adr/NNNN-slug.md e já atualiza docs/adr/README.md
-just new-spec "Calculo de Frete"    # cria docs/specs/calculo-de-frete.md
-just new-dmn "Politica de Desconto" # cria docs/specs/politica-de-desconto-rules.md
+just new-adr "Autenticacao JWT"   # cria docs/adr/NNNN-slug.md e atualiza docs/adr/README.md
+just new-spec "Calculo de Frete"  # cria docs/specs/calculo-de-frete.md (EARS + Gherkin + Delta)
 
-# 3. Verifique integridade (links, âncoras, e/ou, CSV STTM, ODCS v3.2.0, índice de ADRs e skills):
-just check
+# 3. Verifique integridade (stdlib pura — zero pip install):
+just test                         # suíte unittest do solo_kit
+just check                        # links, âncoras, e/ou, STTM, ODCS básico, ADRs e skills
 ```
+
+*(Opcional, ao limpar seu projeto novo: `rm -rf extras docs/examples` e substitua este `README.md` pelo README do seu projeto para manter `just check` verde.)*
 
 *(Opcional, uma única vez no GitHub)* crie as labels usadas pelos Issue Forms:
 
@@ -59,33 +52,34 @@ gh label create slice --description "Fatia vertical ponta a ponta (1–3 dias)" 
 gh label create spike --description "Investigação técnica timeboxed" --color fbca04
 ```
 
-## 4. Mapa do Repositório
+## 3. Mapa do Repositório
 
 | Caminho | Uso |
 | --- | --- |
-| [`AGENTS.md`](./AGENTS.md) | Regras sempre ativas para agentes de IA e roteamento das skills |
-| [`.agents/skills/solo-spec-kit/`](./.agents/skills/solo-spec-kit/SKILL.md) | 1 skill única (`solo-spec-kit`) com guias sob demanda em `references/` |
-| [`scripts/solo_kit.py`](./scripts/solo_kit.py) | CLI local de inicialização segura, geradores e `check` offline |
-| [`PLAYBOOK.md`](./PLAYBOOK.md) | Guia das 6 etapas, *Brownfield*, cola de comandos e referências de normas |
-| [`docs/01-VISION.md`](./docs/01-VISION.md) | Problema, métricas de sucesso, É/Não É/Faz/Não Faz e Non-Goals |
+| [`AGENTS.md`](./AGENTS.md) | Regras sempre ativas para agentes de IA (curtas, ~1 tela) |
+| [`.agents/skills/solo-spec-kit/`](./.agents/skills/solo-spec-kit/SKILL.md) | 1 skill única com guias sob demanda em `references/` |
+| [`PLAYBOOK.md`](./PLAYBOOK.md) | Guia offline enxuto das 6 etapas, *Brownfield* e cola de comandos |
+| [`docs/01-VISION.md`](./docs/01-VISION.md) | Problema, métricas, **Non-Goals** e aprofundamento opcional (ENFN / Premissas) |
 | [`docs/02-GLOSSARY.md`](./docs/02-GLOSSARY.md) | Linguagem Ubíqua viva (1 frase por termo e colisões semânticas) |
-| [`docs/03-ROADMAP.md`](./docs/03-ROADMAP.md) | Story Map textual, corte do MVP e Icebox (status vive nas Issues) |
-| [`docs/04-ARCHITECTURE.md`](./docs/04-ARCHITECTURE.md) | Diagrama Mermaid, fronteiras, RNFs de sobrevivência e Runbook mínimo |
-| [`docs/adr/`](./docs/adr/README.md) | Regra dos 3 meses e template `MADR v4.0.0` (índice atualizado via `just new-adr`) |
-| [`docs/specs/`](./docs/specs/_template-feature.md) | Specs *Just-in-Time* (6 padrões EARS + Gherkin) e tabela [`DMN`](./docs/specs/_template-rules-dmn.md) |
-| [`docs/data/`](./docs/data/bus-matrix.md) | *Opcional:* Matriz Bus/KPIs, [`sttm-template.csv`](./docs/data/sttm-template.csv) e [`ODCS v3.2.0`](./docs/data/data-contract-template.yaml) |
-| [`docs/discovery/`](./docs/discovery/interview-script.md) | *Opcional:* roteiro de entrevista e observação (45 min) |
-| [`docs/examples/mini-pedidos/`](./docs/examples/mini-pedidos/README.md) | Exemplo completo ponta a ponta (removido automaticamente no `just init-*`) |
+| [`docs/03-ROADMAP.md`](./docs/03-ROADMAP.md) | Espinha dorsal, corte do MVP e Icebox (status vive nas Issues) |
+| [`docs/04-ARCHITECTURE.md`](./docs/04-ARCHITECTURE.md) | Diagrama Mermaid, fronteiras, RNFs (Web, CLI/Lib, Dados) e Runbook mínimo |
+| [`docs/adr/`](./docs/adr/README.md) | Regra dos 3 meses e template adaptado de `MADR v4.0.0` |
+| [`docs/specs/`](./docs/specs/_template-feature.md) | Specs *Just-in-Time* (EARS + Gherkin + bloco *Delta* pós-v1) |
+| [`extras/`](./extras/README.md) | Módulos opt-in: `data/` (ODCS v3.2.0, STTM, Bus Matrix), `discovery/` e `dmn/` |
+| [`docs/examples/mini-api-cupons/`](./docs/examples/mini-api-cupons/README.md) | Exemplo completo Web/Backend (OpenAPI + Gherkin + *Delta* + `unittest` + ADR) |
 | [`checklists/quality-gates.md`](./checklists/quality-gates.md) | Portões binários (Gates 1–6), 6 padrões EARS, regras de redação e INVEST |
-| [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/vertical-slice.yml) | Issue Forms YAML (`vertical-slice.yml`, `spike.yml`, `config.yml`) |
+| [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/vertical-slice.yml) | Issue Forms YAML (`vertical-slice.yml`, `spike.yml`, `bug.yml`) |
 | [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md) | Checklist curto de fechamento (Gate 6) em PRs |
+| [`scripts/solo_kit.py`](./scripts/solo_kit.py) + [`tests/`](./tests/test_solo_kit.py) | CLI local e testes `unittest` em Python `stdlib` pura |
 
-## 5. Uso com Agentes de IA
+## 4. Compatibilidade com Agentes de IA
 
-O formato [`AGENTS.md`](./AGENTS.md) e a skill única em `.agents/skills/solo-spec-kit/` seguem o padrão aberto suportado em versões recentes de **Antigravity, Codex, Gemini CLI, Cursor e Copilot CLI**. Em versões mais antigas ou configurações específicas, crie um arquivo-ponte curto (`GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md`) instruindo o agente a seguir `AGENTS.md`.
+[`AGENTS.md`](./AGENTS.md) e `.agents/skills/solo-spec-kit/` seguem os padrões abertos adotados por **Antigravity, Codex, Gemini CLI, Cursor e Copilot CLI**. No **Claude Code**, `AGENTS.md` funciona como fallback quando não existe `CLAUDE.md` (se você usar `CLAUDE.md` ou `.claude/skills/`, basta criar um ponteiro curto ou symlink para `AGENTS.md` e `.agents/skills/`).
 
-Ao rodar `just init-*`, o script remove automaticamente as referências internas da skill dos módulos que não se aplicam ao seu perfil e substitui este `README.md` por um stub limpo do seu projeto (mantendo os comandos e a teoria no [`PLAYBOOK.md`](./PLAYBOOK.md)). Para adicionar guardrails de arquitetura e governança específicos de cada projeto no `AGENTS.md`, siga [`references/guardrails.md`](./.agents/skills/solo-spec-kit/references/guardrails.md).
+## 5. Fora do Escopo
 
-## 6. Fora do Escopo (v0.2)
+Este template **não** inclui rituais ágeis de equipe, múltiplas personas de IA, código/boilerplates de frameworks, padrões táticos de DDD nem pipelines complexas de CI/CD.
 
-Este template **não** inclui rituais ágeis de equipe, código de aplicação, *boilerplates* de framework, padrões táticos de DDD nem pipelines complexas de CI/CD.
+## 6. Licença e Contribuições
+
+Distribuído sob licença [MIT](./LICENSE). Contribuições enxutas são bem-vindas — veja [`CONTRIBUTING.md`](./CONTRIBUTING.md) e o histórico em [`CHANGELOG.md`](./CHANGELOG.md).

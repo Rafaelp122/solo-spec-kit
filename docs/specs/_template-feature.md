@@ -4,27 +4,21 @@
 
 ## Objetivo da Fatia
 
-<!-- 1–2 frases descrevendo o resultado observável e o link para a Issue / linha do ../03-ROADMAP.md. -->
-
 - **Issue:** `#___`
 - **Resumo:**
 - **Glossário afetado:** <!-- Liste termos novos ou alterados para atualizar em ../02-GLOSSARY.md -->
 
 ## Regras de Negócio (EARS)
 
-<!-- Redija 1 regra atômica por linha nos 6 padrões EARS (ver ../../checklists/quality-gates.md). -->
+<!-- 1 obrigação por linha. Exemplos mais comuns abaixo; todos os 6 padrões estão em ../../checklists/quality-gates.md. -->
 
 - **BR-01 (Sempre):** O sistema deve ...
 - **BR-02 (Quando — evento):** Quando <evento>, o sistema deve ...
-- **BR-03 (Enquanto — estado):** Enquanto <estado>, o sistema deve ...
-- **BR-04 (Se... então — exceção):** Se <condição indesejada>, então o sistema deve ...
-- **BR-05 (Onde — opcional):** Onde <recurso opcional estiver ativo>, o sistema deve ...
-- **BR-06 (Complexo — estado + evento):** Enquanto <estado>, quando <evento>, o sistema deve ...
+- **BR-03 (Se... então — exceção):** Se <condição indesejada>, então o sistema deve ...
 
 ## Exemplos Concretos (Gherkin)
 
 <!-- Descreva comportamento de negócio, nunca cliques ou telas. -->
-<!-- Equivalentes EN: Feature / Rule / Scenario / Given / When / Then. -->
 
 ```gherkin
 # language: pt
@@ -37,11 +31,19 @@ Funcionalidade: [Nome da fatia]
       Quando ...
       Então ...
 
-    Cenário: [Caso de borda ou exceção — BR-04]
+    Cenário: [Caso de borda ou exceção — BR-03]
       Dado que ...
       Quando ...
       Então ...
 ```
+
+## Mudança / Delta *(opcional — use ao alterar feature existente)*
+
+<!-- Inspirado no OpenSpec: descreva só o que muda sem reescrever toda a história anterior. -->
+
+- **Comportamento anterior:**
+- **Novo comportamento:**
+- **Compatibilidade / migração:** <!-- ex.: retrocompatível, exige migration ou bump SemVer -->
 
 ## Perguntas em Aberto
 
@@ -51,11 +53,9 @@ Funcionalidade: [Nome da fatia]
 
 ## Contrato de Interface
 
-<!-- Payload mínimo, endpoint, schema JSON ou link para OpenAPI/AsyncAPI/STTM. -->
-
 - **Entrada:**
 - **Saída esperada:**
 - **Erros previstos:**
-- **Link de contrato:** <!-- ex.: openapi.yaml ou ../data/data-contract-template.yaml -->
+- **Link de contrato:** <!-- ex.: openapi.yaml, CLI flags/exit codes ou docs/data/data-contract-template.yaml -->
 
 <!-- Gate 4: ../../checklists/quality-gates.md#gate-4--especificação-e-contratos -->

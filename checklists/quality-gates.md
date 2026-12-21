@@ -1,6 +1,7 @@
 # Quality Gates e Regras de Redação
 
 <!-- Checklists binários (passa / não passa). Com cliente externo, Gates 1, 4 e 6 exigem aceite explícito. -->
+<!-- Para protótipo ou spike curto, aplique apenas Gates 1, 4 (direto na Issue) e 6. -->
 
 ## Portões de Saída (Gates 1 a 6)
 
@@ -17,16 +18,16 @@
 - [ ] Cada fatia do MVP atravessa ponta a ponta (1–3 dias) e passa no checklist **INVEST** abaixo.
 
 ### Gate 4 — Especificação e Contratos
-- [ ] Fatia não trivial tem exemplos concretos (`Dado / Quando / Então`) sem passos de tela. *(Validar com cliente, se houver.)*
+- [ ] Fatia não trivial tem exemplos concretos (`Dado / Quando / Então`) na Issue ou em `docs/specs/`, sem passos de tela. *(Validar com cliente, se houver.)*
 - [ ] Não restam perguntas bloqueantes abertas; contrato de entrada, saída e erro está explícito.
-- [ ] Se houver pipeline/BI: STTM preenchido partindo do destino (`example_in` / `example_out`) e contrato ODCS v3.2.0 validado via `just check`.
+- [ ] *(Se extra `data/` ativo)* STTM preenchido partindo do destino (`example_in` / `example_out`) e contrato ODCS v3.2.0 validado via `just check`.
 
 ### Gate 5 — Arquitetura e ADRs
 - [ ] Metas de qualidade (RNFs) seguem formato *Condição → Meta verificável* em [`docs/04-ARCHITECTURE.md`](../docs/04-ARCHITECTURE.md).
 - [ ] Decisões caras de reverter (regra dos 3 meses) têm ADR em `docs/adr/` com *Motivadores* e *Como Verificar*.
 
 ### Gate 6 — Verificação e Docs Vivas
-- [ ] Os exemplos da Etapa 4 viraram testes automatizados verdes. *(Homologar com cliente, se houver.)*
+- [ ] Os exemplos da Etapa 4 (ou teste de regressão em bugs) viraram testes automatizados verdes. *(Homologar com cliente, se houver.)*
 - [ ] `02-GLOSSARY.md`, `04-ARCHITECTURE.md` (incluindo Runbook mínimo, se afetado) e ADRs foram atualizados no mesmo commit da mudança.
 - [ ] `just check` passou sem erros.
 
@@ -43,11 +44,11 @@
 | **Unwanted Behaviour** | **Se** `<erro/condição>`, **então** o sistema deve `<ação>`. | Falha/exceção |
 | **Complex** | **Enquanto** `<estado>`, **quando** `<evento>`, o sistema deve `<ação>`. | Combinação |
 
-## Regras Rápidas de Redação
+## Regras Rápidas de Redação *(fonte única)*
 
 - **Evite termos vagos (substitua por número ou condição):** _rápido, intuitivo, adequado, fácil, simples, robusto, escalável, otimizado, conforme apropriado, vários_.
 - **Uma obrigação por linha:** quebre regras compostas em frases atômicas.
-- **Sem `e/ou`:** divida em duas regras separadas.
+- **Sem `e/ou`:** divida em duas regras separadas (`just check` falha em `docs/specs/`, `01-VISION.md` e `02-GLOSSARY.md` e avisa nos demais arquivos).
 - **Sem pronomes indefinidos** (_isso, ele, aquilo_): nomeie o sujeito.
 - Separe obrigação de justificativa (o porquê vai em comentário ou ADR).
 

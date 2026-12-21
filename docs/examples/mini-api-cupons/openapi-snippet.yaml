@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: Mini API de Cupons (Exemplo)
+  version: 1.0.0
+paths:
+  /cupons/aplicar:
+    post:
+      summary: Valida e calcula o desconto de um cupom sobre o subtotal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo, subtotal_centavos]
+              properties:
+                codigo:
+                  type: string
+                  example: BEMVINDO10
+                subtotal_centavos:
+                  type: integer
+                  minimum: 0
+                  example: 10000
+      responses:
+        "200":
+          description: Cupom aplicado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [desconto_centavos, total_centavos]
+                properties:
+                  desconto_centavos:
+                    type: integer
+                    example: 1000
+                  total_centavos:
+                    type: integer
+                    example: 9000
+        "400":
+          description: Payload inválido
+        "422":
+          description: Cupom inexistente, expirado ou subtotal abaixo do mínimo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: string
+                    enum: [cupom_inexistente, cupom_expirado, subtotal_abaixo_minimo]

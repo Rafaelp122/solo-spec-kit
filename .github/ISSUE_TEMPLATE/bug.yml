@@ -1,0 +1,43 @@
+name: Bug
+description: Correção de comportamento quebrado com passos de reprodução e teste de regressão.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: resumo
+    attributes:
+      label: Comportamento Atual vs. Esperado
+      description: Descreva em 2 frases o que acontece hoje e o que deveria acontecer.
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para Reproduzir
+      description: Entrada mínima, ambiente ou comando que reproduz o erro.
+      placeholder: |
+        1. Chamar ...
+        2. Observar ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impacto
+    attributes:
+      label: Impacto
+      options:
+        - Crítico (bloqueia uso ou gera perda de dados)
+        - Alto (fluxo principal degradado)
+        - Médio (há contorno manual)
+        - Baixo (cosmético / pequeno ajuste)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verificacao
+    attributes:
+      label: Fechamento (opcional aqui ou no PR)
+      options:
+        - label: Teste de regressão adicionado reproduzindo o bug antes da correção.
+        - label: Documentação atualizada se a regra ou contrato mudou (`just check`).

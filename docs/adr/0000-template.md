@@ -1,6 +1,6 @@
 # [NNNN] — [Título curto da decisão]
 
-<!-- Copie via `just new-adr "Título"` (máx. 1 tela). -->
+<!-- Adaptado de MADR v4.0.0 (formato enxuto em PT-BR). Copie via `just new-adr "Título"` (máx. 1 tela). -->
 
 - **Status:** `Proposed` <!-- Proposed | Accepted | Rejected | Superseded by NNNN -->
 - **Data:** AAAA-MM-DD

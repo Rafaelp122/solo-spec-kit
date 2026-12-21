@@ -36,7 +36,17 @@ Princípio: o **`AGENTS.md` é um índice de restrições curtas (50–80 linhas
 - **Verificação:** antes de concluir, rode `<lint>`, `<typecheck>`, `<testes>` e `just check`.
 ```
 
-### Dados / ETL / BI (Nível 3)
+### CLI / Biblioteca / SDK
+
+```markdown
+- **API pública estável:** não altere flags, exit codes, assinaturas públicas ou formato de saída sem atualizar docs/testes e sinalizar *breaking change* (SemVer).
+- **Saída limpa:** resultados vão para `stdout`, erros e avisos para `stderr`, retornando códigos de saída explícitos (0 = ok, ≠ 0 = erro).
+- **Zero dependências desnecessárias:** prefira `stdlib` no núcleo; confirme antes de adicionar dependência nova.
+- **Segurança:** nunca leia/grave segredos em logs ou mensagens de erro; valide entradas de caminho/arquivo para evitar sobrescrita acidental.
+- **Verificação:** rode `<lint>`, `<typecheck>`, `<testes>` (incluindo `--help` / smoke test) e `just check`.
+```
+
+### Dados / ETL / BI (`extras/data/` ativo)
 
 ```markdown
 - **Destino primeiro:** nenhuma coluna nova entra no pipeline sem constar no STTM e no contrato `ODCS v3.2.0`.

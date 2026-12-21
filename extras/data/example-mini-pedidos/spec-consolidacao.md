@@ -36,6 +36,9 @@ Funcionalidade: Consolidação de pedidos do ERP
 ## Como os Exemplos Viram Teste (Gate 6)
 
 ```python
+import pytest
+
+
 def test_pedido_pago_valido():  # cobre BR-01 e BR-02
     row = consolidar_pedido(
         {"order_id": " ORD-0001 ", "net_amount_cents": 15990, "status_code": 2, "updated_at": "2026-01-15T10:30:00-03:00"}
@@ -51,4 +54,15 @@ def test_pedido_pago_valido():  # cobre BR-01 e BR-02
 def test_rejeita_status_invalido():  # cobre BR-03
     with pytest.raises(ValueError, match="status_code"):
         consolidar_pedido({"order_id": "ORD-0002", "net_amount_cents": 5000, "status_code": 9, "updated_at": "2026-01-15T10:30:00-03:00"})
+
+
+def test_rejeita_valor_negativo():  # cobre BR-03
+    with pytest.raises(ValueError, match="net_amount_cents"):
+        consolidar_pedido({"order_id": "ORD-0003", "net_amount_cents": -100, "status_code": 2, "updated_at": "2026-01-15T10:30:00-03:00"})
+
+
+@pytest.mark.parametrize("order_id", [None, "", "   "])
+def test_rejeita_pedido_id_vazio(order_id):  # cobre BR-03
+    with pytest.raises(ValueError, match="order_id"):
+        consolidar_pedido({"order_id": order_id, "net_amount_cents": 5000, "status_code": 2, "updated_at": "2026-01-15T10:30:00-03:00"})
 ```

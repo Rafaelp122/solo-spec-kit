@@ -4,28 +4,28 @@ Princípio: comece sempre pelas **decisões de negócio** e pelo **esquema de de
 
 ## Verificação inicial
 
-Confirme se `docs/data/` existe. Se tiver sido removido por `just init-proto` ou `just init-product`, **informe o usuário** antes de recriar a pasta (confirme se o projeto passou para Nível 3).
+Confirme se `docs/data/` existe. Se ainda não tiver sido ativado, rode `just add-data` (ou `python3 scripts/solo_kit.py add-data`) após confirmar com o usuário que o projeto precisa do módulo de dados/BI.
 
 ## Passo a passo
 
 1. **Alinhe decisões e dados reais:**
-   - Em entrevistas de BI ([docs/discovery/interview-script.md](../../../../docs/discovery/interview-script.md)), pergunte qual decisão o indicador destrava, nunca "quais campos você quer".
+   - Em entrevistas de BI (`docs/discovery/interview-script.md`, ativável via `just add-discovery`), pergunte qual decisão o indicador destrava, nunca "quais campos você quer".
    - Exija ou execute inspeção dos dados reais (*data profiling*: nulos, duplicados, códigos estranhos, fuso horário) antes de fechar regras de transformação.
-2. **Matriz Bus e KPIs — [docs/data/bus-matrix.md](../../../../docs/data/bus-matrix.md):**
+2. **Matriz Bus e KPIs — `docs/data/bus-matrix.md`:**
    - Declare o **Grão exato** (*1 linha representa...*) em toda tabela fato antes de listar dimensões (`X`) e mantenha o mesmo grão no STTM e no contrato YAML.
    - Defina cada KPI uma única vez: tipo (`simples`, `derivada`, `razão`, `cumulativa`), fórmula exata, grão, filtros obrigatórios, fonte oficial e **regra de borda** (nulos, fuso, estornos).
-3. **STTM — [docs/data/sttm-template.csv](../../../../docs/data/sttm-template.csv):**
+3. **STTM — `docs/data/sttm-template.csv`:**
    - **Parta sempre do destino** (`target_table`, `target_column`), cobrindo **todas** as colunas do contrato com as 12 colunas exatas do cabeçalho.
    - Inclua `default_if_null` consistente com `nullable` e `transformation_rule`, **`example_in` e `example_out`** reais (ex.: `15990` → `159.90`) e `owner_status`.
    - Use aspas duplas em campos com vírgula (ex.: `"DECIMAL(12,2)"`).
-4. **Contrato de dados — [docs/data/data-contract-template.yaml](../../../../docs/data/data-contract-template.yaml):**
+4. **Contrato de dados — `docs/data/data-contract-template.yaml`:**
    - Use **`ODCS v3.2.0`** (`apiVersion: v3.2.0`, `kind: DataContract`). **Não** use a antiga `datacontract-specification.com` (descontinuada).
    - Mantenha `team` como **objeto** com `name` e `members` (lista), **não** como array.
    - **Regras de coluna** (`nullValues`, `invalidValues` com `arguments.validValues`) ficam dentro de **`schema[].properties[].quality[]`** — **nunca** use `column:` no nível de `schema[].quality[]` (regras de tabela como SQL ficam em `schema[].quality[]`).
    - Declare SLAs em `slaProperties` (`latency` / `availability`).
 5. **Valide com `just check`:**
-   - Executa validação CSV estrita (12 colunas e cabeçalho exato) + regras estruturais `ODCS v3.2.0` offline (e roda `datacontract lint` automaticamente se a CLI estiver no `PATH`).
-   - Use `just check --strict-odcs` quando quiser exigir validação contra o JSON Schema oficial via `datacontract` CLI.
+   - Executa validação CSV estrita (12 colunas RFC 4180), checagens estruturais básicas de `ODCS v3.2.0` offline e delega para `datacontract lint` automaticamente se a CLI estiver no `PATH`.
+   - Use `just check --strict-odcs` quando quiser exigir validação oficial contra o JSON Schema via `datacontract` CLI.
 
 ## Erros comuns
 

@@ -1,31 +1,30 @@
 # Setup e Enquadramento Inicial (`init`)
 
-Princípio: **teto pré-código rígido** (30–60 min no Nível 1; 1 fim de semana no Nível 2; 1–2 dias intercalados no Nível 3). Não transforme o início do projeto em burocracia.
+Princípio: **teto pré-código leve** (15–30 min para protótipo/CLI/spike; 1–3 h para produto web/backend; 1–2 dias intercalados se houver cliente externo e dados/BI).
 
 ## Passo a passo
 
-1. **Verifique se o projeto é novo ou existente (*brownfield*):**
-   - **Se já houver código em andamento:** **não** rode `just init-*` nem sobrescreva `README.md`. Siga o roteiro incremental em [PLAYBOOK.md](../../../../PLAYBOOK.md#adoção-em-projeto-existente-brownfield).
-   - **Se for projeto novo:** siga os passos abaixo.
-2. **Identifique o perfil** (pergunte se não estiver claro):
-   - **Nível 1 — Protótipo / Spike** *(opcional)*: se for só validar uma ideia em 30 min, avise que um `README.md` curto basta; use Nível 1 se o usuário quiser `AGENTS.md`, Issue Forms e `just check`.
-   - **Nível 2 — Produto Solo / Portfólio:** SaaS, app web/backend contínuo ou portfólio.
-   - **Nível 3 — Cliente Externo ou Dados / ETL:** freelance, automação para negócio, DW ou BI.
-   - Pergunte também se há **cliente externo** (se sim, Gates 1, 4 e 6 exigem aceite explícito).
-3. **Simule e aplique o perfil pelo `justfile`:**
-   - Rode primeiro com `--dry-run` (ex.: `just init-proto --dry-run`) e peça confirmação explicando que `init-*` poda arquivos/referências fora do perfil e substitui o `README.md` por um stub do projeto (os comandos e a teoria permanecem em `PLAYBOOK.md`).
-   - O script trava automaticamente se houver alterações não commitadas em `docs/` (não use `--force` sem autorização explícita do usuário).
-   - Sem `just`, use `python3 scripts/solo_kit.py init <proto|product|data> [--dry-run]`.
-4. **Atualize [AGENTS.md](../../../../AGENTS.md)** preenchendo nome, cliente externo, stack e comandos (o perfil ativo e os links já são ajustados pelo script). Se o projeto tiver fronteiras de camada, dados sensíveis ou regras de governança próprias, preencha os 5–8 guardrails seguindo [guardrails.md](./guardrails.md).
-5. **Conduza rodadas curtas de perguntas** (máx. 3–4 por vez) para preencher apenas os templates do nível ativo:
-   - Sempre: [docs/01-VISION.md](../../../../docs/01-VISION.md) (dor real, 1–3 métricas com situação atual, É/Não É/Faz/Não Faz, **Non-Goals** e restrições reais).
-   - Níveis 2 e 3: [docs/02-GLOSSARY.md](../../../../docs/02-GLOSSARY.md) (10–20 termos), [docs/03-ROADMAP.md](../../../../docs/03-ROADMAP.md) (espinha dorsal, corte do MVP e Icebox — sem coluna de status) e [docs/04-ARCHITECTURE.md](../../../../docs/04-ARCHITECTURE.md) (Mermaid, fronteiras, RNFs `Condição → Meta` e **Operação e Runbook Mínimo**).
-   - Nível 3: aponte [docs/discovery/interview-script.md](../../../../docs/discovery/interview-script.md) para entrevistas; para dados/BI, siga [data-contract.md](./data-contract.md).
-6. **Valide os portões** em [checklists/quality-gates.md](../../../../checklists/quality-gates.md) (Gate 1 no Nível 1; Gates 1–3 nos Níveis 2 e 3) e rode `just check`.
+1. **Verifique se o projeto é novo (*greenfield*) ou existente (*brownfield*):**
+   - **Brownfield:** não sobrescreva o `README.md` existente. Copie apenas `AGENTS.md`, `.agents/skills/`, `scripts/solo_kit.py`, `justfile` (ou mescle receitas), `checklists/quality-gates.md` e `.github/{ISSUE_TEMPLATE,PULL_REQUEST_TEMPLATE.md}`; siga [PLAYBOOK.md](../../../../PLAYBOOK.md#adoção-em-projeto-existente-brownfield).
+   - **Greenfield:** o núcleo na raiz já está pronto — **não** há script de poda destrutivo.
+2. **Ative `extras/` apenas se precisar (cópia aditiva e segura):**
+   - Dados / ETL / BI (`ODCS v3.2.0` + STTM + Bus Matrix): `just add-data` *(instala também `references/data-contract.md`)*.
+   - Cliente ou usuários externos (roteiro de entrevista): `just add-discovery`.
+   - Regras combinatórias densas (tabela DMN): `just add-dmn`.
+   - Depois de escolher, o usuário pode apagar `extras/` e `docs/examples/` com `rm -rf extras docs/examples` se quiser limpar o repo.
+3. **Atualize [AGENTS.md](../../../../AGENTS.md)** preenchendo nome, cliente externo, stack, comandos e 5–8 guardrails seguindo [guardrails.md](./guardrails.md).
+4. **Conduza 1–2 rodadas curtas de esclarecimento antes de preencher docs (máx. 3–4 perguntas por vez):**
+   - Qual dor concreta (fato passado recente) este projeto resolve e quem sofre com ela?
+   - O que fica explicitamente **fora da v1** (*Non-Goals*) e qual o teto de custo/tempo semanal?
+   - Qual é a **premissa mais arriscada** que estamos assumindo sem prova? *(Se for crítica, sugira validar via `spike.yml` antes de codificar.)*
+   - Há cliente externo (se sim, Gates 1, 4 e 6 exigem aceite explícito)?
+5. **Preencha apenas o necessário para o estágio atual:**
+   - Sempre: [docs/01-VISION.md](../../../../docs/01-VISION.md) (para protótipo/spike curto, pare em *Restrições Solo*).
+   - Produto contínuo: [docs/02-GLOSSARY.md](../../../../docs/02-GLOSSARY.md), [docs/03-ROADMAP.md](../../../../docs/03-ROADMAP.md) e [docs/04-ARCHITECTURE.md](../../../../docs/04-ARCHITECTURE.md) (inclua *Operação e Runbook Mínimo* antes do primeiro deploy/release).
+6. **Valide os portões** em [checklists/quality-gates.md](../../../../checklists/quality-gates.md) e rode `just check`.
 
 ## Erros comuns
 
-- Rodar `just init-*` em repositório existente (*brownfield*) ou passar `--force` sem confirmação.
-- Deixar `Non-Goals` vazio (empurra *scope creep* para o código).
-- Escrever metas de "milhões de usuários" em vez de custo, LGPD, backup (`RPO`/`RTO`) e manutenção real.
-- Esquecer de preencher *Operação e Runbook Mínimo* antes do primeiro deploy.
+- Deixar `Non-Goals` vazio (abre porta para *scope creep*).
+- Escrever metas de "milhões de usuários" em vez de custo, segurança, backup/rollback e manutenção real.
+- Ativar `extras/data/` ou `extras/dmn/` sem necessidade imediata.
