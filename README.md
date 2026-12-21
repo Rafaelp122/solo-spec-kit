@@ -16,6 +16,8 @@ Após clicar em **"Use this template"**, escolha o nível abaixo (o comando poda
 
 > **Projeto já existente (*Brownfield*)?** Não rode `init-*` nem sobrescreva seu `README.md`. Siga o roteiro incremental em [`PLAYBOOK.md`](./PLAYBOOK.md#adoção-em-projeto-existente-brownfield).
 
+> **Dados sem cliente externo?** Use o Nível 2 e traga só `docs/data/` do Nível 3, sem roteiro de discovery e sem aceite formal nos Gates. É o modo enxuto para pipeline com dado público e prazo curto, como um lakehouse de portfólio: visão, glossário, STTM, contrato de dados e ADRs, sem burocracia de cliente.
+
 ## 2. Fluxo das 6 Etapas (Duas Velocidades)
 
 ```mermaid
