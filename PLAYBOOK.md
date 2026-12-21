@@ -71,7 +71,7 @@ Se o repositório já tem código em andamento, **não** rode `just init-*` nem 
 
 1. Copie apenas `AGENTS.md`, `.agents/skills/`, `scripts/solo_kit.py`, `justfile` (ou mescle as receitas), `checklists/quality-gates.md`, `.github/PULL_REQUEST_TEMPLATE.md` e os Issue Forms `.yml`.
 2. Crie `docs/01-VISION.md`, `docs/02-GLOSSARY.md` e `docs/04-ARCHITECTURE.md` (adicione `docs/adr/`, `docs/specs/` ou `docs/data/` conforme precisar).
-3. Preencha primeiro **Non-Goals**, **10 termos existentes no código** e o **Runbook mínimo** (deploy, variáveis, backup).
+3. Preencha primeiro **Non-Goals**, **10 termos existentes no código**, o **Runbook mínimo** (deploy, variáveis, backup) e **5–8 guardrails** no `AGENTS.md` (veja [guardrails.md](./.agents/skills/solo-spec-kit/references/guardrails.md)).
 4. Não tente documentar todo o passado: documente regras, specs e ADRs **apenas** nas fatias e fronteiras que você tocar a partir de agora.
 5. Evite paridade funcional cega (*Feature Parity*) em migrações — triangule observação real, código e validação de negócio para descartar regras obsoletas antes de migrar.
 

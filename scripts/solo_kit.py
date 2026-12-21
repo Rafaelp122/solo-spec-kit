@@ -49,14 +49,14 @@ PROFILE_REMOVALS: dict[str, list[str]] = {
         "docs/specs",
         "docs/data",
         "docs/discovery",
-        ".agents/skills/solo-adr",
-        ".agents/skills/solo-spec",
-        ".agents/skills/solo-data-contract",
+        ".agents/skills/solo-spec-kit/references/adr.md",
+        ".agents/skills/solo-spec-kit/references/spec.md",
+        ".agents/skills/solo-spec-kit/references/data-contract.md",
     ],
     "product": [
         "docs/data",
         "docs/discovery",
-        ".agents/skills/solo-data-contract",
+        ".agents/skills/solo-spec-kit/references/data-contract.md",
     ],
     "data": [],
 }
@@ -193,6 +193,27 @@ def prune_agents_md(root: pathlib.Path, profile: str, dry_run: bool) -> None:
         else:
             agents.write_text(updated, encoding="utf-8")
             print("Atualizado: AGENTS.md")
+
+
+def prune_skill_md(root: pathlib.Path, dry_run: bool) -> None:
+    skill = root / ".agents/skills/solo-spec-kit/SKILL.md"
+    if not skill.is_file():
+        return
+    original = skill.read_text(encoding="utf-8")
+    new_lines: list[str] = []
+    for line in original.splitlines():
+        if line.startswith("| ") and "](./references/" in line:
+            m = re.search(r"\]\(\./([^)#]+)", line)
+            if m and not (skill.parent / m.group(1)).exists():
+                continue
+        new_lines.append(line)
+    updated = "\n".join(new_lines) + "\n"
+    if updated != original:
+        if dry_run:
+            print("[dry-run] atualizaria: .agents/skills/solo-spec-kit/SKILL.md (referências ativas)")
+        else:
+            skill.write_text(updated, encoding="utf-8")
+            print("Atualizado: .agents/skills/solo-spec-kit/SKILL.md")
 
 
 def deactivate_dead_links(root: pathlib.Path, targets: list[pathlib.Path], dry_run: bool) -> None:
@@ -411,21 +432,27 @@ def cmd_init(args: argparse.Namespace) -> int:
     for rel in targets:
         remove_path(root / rel, dry_run=dry_run, root=root)
 
+    link_targets = [
+        root / "PLAYBOOK.md",
+        root / "AGENTS.md",
+        *sorted((root / ".agents/skills").glob("*/SKILL.md")),
+        *sorted((root / ".agents/skills").glob("*/references/*.md")),
+    ]
     if dry_run:
         print(f"[dry-run] aplicaria ajustes de consistência para: {PROFILE_LABELS[profile]}")
         prune_agents_md(root, profile, dry_run=True)
+        prune_skill_md(root, dry_run=True)
         prune_quality_gates(root, profile, dry_run=True)
         prune_issue_and_pr_templates(root, profile, dry_run=True)
         write_project_readme(root, profile, dry_run=True)
-        link_targets = [root / "PLAYBOOK.md", root / "AGENTS.md", *sorted((root / ".agents/skills").glob("*/SKILL.md"))]
         deactivate_dead_links(root, link_targets, dry_run=True)
         return 0
 
     prune_agents_md(root, profile, dry_run=False)
+    prune_skill_md(root, dry_run=False)
     prune_quality_gates(root, profile, dry_run=False)
     prune_issue_and_pr_templates(root, profile, dry_run=False)
     write_project_readme(root, profile, dry_run=False)
-    link_targets = [root / "PLAYBOOK.md", root / "AGENTS.md", *sorted((root / ".agents/skills").glob("*/SKILL.md"))]
     deactivate_dead_links(root, link_targets, dry_run=False)
 
     print(f"\nPerfil {PROFILE_LABELS[profile]} pronto.")

@@ -40,15 +40,26 @@ Consulte os arquivos que existirem no perfil ativo antes de propor ou editar có
 7. **Mantenha os Non-Goals do kit:** não adicione rituais ágeis de equipe nem padrões táticos de DDD sem pedido explícito do usuário.
 8. **Tom didático quando pedido:** se o usuário disser que é novo no assunto ou perguntar um termo, explique em PT-BR simples (e indique a [Wiki](https://github.com/Rafaelp122/solo-spec-kit/wiki) quando útil).
 
-## Roteamento de Skills (`.agents/skills/`)
+## Guardrails de Arquitetura e Governança (do Projeto)
 
-Carregue a skill correspondente antes de executar tarefas de documentação, Issues ou decisões:
+<!-- Preencha com 5–8 restrições binárias específicas deste projeto (ver references/guardrails.md). -->
+<!-- Regra: se a IA violar 2x, transforme em check automático (linter, teste ou receita `just verify`), não em texto maior. -->
 
-| Pedido do usuário | Skill |
+- **Fronteiras e contratos:** `[preencher — ex.: rotas não acessam SQL direto; DTOs explícitos na borda]`
+- **Ações que exigem confirmação:** `[preencher — ex.: nova dependência, auth/permissões, DROP/TRUNCATE, mudança de deploy/custo]`
+- **Dados sensíveis / segurança:** `[preencher — ex.: sem PII em logs ou fixtures; escopo de tenant obrigatório]`
+- **Verificação obrigatória:** `[preencher — ex.: lint, typecheck, testes e just check]`
+
+## Quando Usar a Skill `solo-spec-kit`
+
+Para qualquer tarefa de gestão do projeto abaixo, carregue [`.agents/skills/solo-spec-kit/SKILL.md`](./.agents/skills/solo-spec-kit/SKILL.md) e leia **apenas** a referência do cenário correspondente:
+
+| Cenário | Referência dentro da skill |
 | --- | --- |
-| Iniciar projeto do template, adotar em repo existente (*brownfield*), escolher nível ou preencher docs iniciais | [`solo-init`](./.agents/skills/solo-init/SKILL.md) |
-| Criar, refinar ou quebrar GitHub Issues, fatias verticais ou spikes | [`solo-issue`](./.agents/skills/solo-issue/SKILL.md) |
-| Especificar feature não trivial, regras de negócio, EARS, Gherkin ou tabela DMN | [`solo-spec`](./.agents/skills/solo-spec/SKILL.md) |
-| Avaliar, criar ou substituir decisão arquitetural / ADR | [`solo-adr`](./.agents/skills/solo-adr/SKILL.md) |
-| Modelar dados/BI, Matriz Bus, KPIs, STTM (CSV) ou contrato `ODCS v3.2.0` | [`solo-data-contract`](./.agents/skills/solo-data-contract/SKILL.md) |
-| Finalizar fatia/PR/commit, checar Gate 6, testes e sincronia de docs (`just check`) | [`solo-docs-sync`](./.agents/skills/solo-docs-sync/SKILL.md) |
+| Iniciar projeto do template, adotar em repo existente (*brownfield*), escolher nível ou preencher docs iniciais | [`init.md`](./.agents/skills/solo-spec-kit/references/init.md) |
+| Customizar `AGENTS.md` com guardrails de arquitetura, fronteiras, segurança ou governança do projeto | [`guardrails.md`](./.agents/skills/solo-spec-kit/references/guardrails.md) |
+| Criar, refinar ou quebrar GitHub Issues, fatias verticais ou spikes | [`issue.md`](./.agents/skills/solo-spec-kit/references/issue.md) |
+| Especificar feature não trivial, regras de negócio, EARS, Gherkin ou tabela DMN | [`spec.md`](./.agents/skills/solo-spec-kit/references/spec.md) |
+| Avaliar, criar ou substituir decisão arquitetural / ADR | [`adr.md`](./.agents/skills/solo-spec-kit/references/adr.md) |
+| Modelar dados/BI, Matriz Bus, KPIs, STTM (CSV) ou contrato `ODCS v3.2.0` | [`data-contract.md`](./.agents/skills/solo-spec-kit/references/data-contract.md) |
+| Finalizar fatia/PR/commit, checar Gate 6, testes e sincronia de docs (`just check`) | [`docs-sync.md`](./.agents/skills/solo-spec-kit/references/docs-sync.md) |

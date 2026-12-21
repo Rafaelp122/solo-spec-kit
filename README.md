@@ -64,7 +64,7 @@ gh label create spike --description "Investigação técnica timeboxed" --color 
 | Caminho | Uso |
 | --- | --- |
 | [`AGENTS.md`](./AGENTS.md) | Regras sempre ativas para agentes de IA e roteamento das skills |
-| [`.agents/skills/`](./.agents/skills/solo-init/SKILL.md) | 6 skills enxutas: `solo-init`, `solo-issue`, `solo-spec`, `solo-adr`, `solo-data-contract`, `solo-docs-sync` |
+| [`.agents/skills/solo-spec-kit/`](./.agents/skills/solo-spec-kit/SKILL.md) | 1 skill única (`solo-spec-kit`) com guias sob demanda em `references/` |
 | [`scripts/solo_kit.py`](./scripts/solo_kit.py) | CLI local de inicialização segura, geradores e `check` offline |
 | [`PLAYBOOK.md`](./PLAYBOOK.md) | Guia das 6 etapas, *Brownfield*, cola de comandos e referências de normas |
 | [`docs/01-VISION.md`](./docs/01-VISION.md) | Problema, métricas de sucesso, É/Não É/Faz/Não Faz e Non-Goals |
@@ -82,9 +82,9 @@ gh label create spike --description "Investigação técnica timeboxed" --color 
 
 ## 5. Uso com Agentes de IA
 
-O formato [`AGENTS.md`](./AGENTS.md) e as skills em `.agents/skills/` seguem o padrão aberto suportado em versões recentes de **Antigravity, Codex, Gemini CLI, Cursor e Copilot CLI**. Em versões mais antigas ou configurações específicas, crie um arquivo-ponte curto (`GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md`) instruindo o agente a seguir `AGENTS.md`.
+O formato [`AGENTS.md`](./AGENTS.md) e a skill única em `.agents/skills/solo-spec-kit/` seguem o padrão aberto suportado em versões recentes de **Antigravity, Codex, Gemini CLI, Cursor e Copilot CLI**. Em versões mais antigas ou configurações específicas, crie um arquivo-ponte curto (`GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md`) instruindo o agente a seguir `AGENTS.md`.
 
-Ao rodar `just init-*`, o script remove automaticamente as skills e referências dos módulos que não se aplicam ao seu perfil e substitui este `README.md` por um stub limpo do seu projeto (mantendo os comandos e a teoria no [`PLAYBOOK.md`](./PLAYBOOK.md)).
+Ao rodar `just init-*`, o script remove automaticamente as referências internas da skill dos módulos que não se aplicam ao seu perfil e substitui este `README.md` por um stub limpo do seu projeto (mantendo os comandos e a teoria no [`PLAYBOOK.md`](./PLAYBOOK.md)). Para adicionar guardrails de arquitetura e governança específicos de cada projeto no `AGENTS.md`, siga [`references/guardrails.md`](./.agents/skills/solo-spec-kit/references/guardrails.md).
 
 ## 6. Fora do Escopo (v0.2)
 
