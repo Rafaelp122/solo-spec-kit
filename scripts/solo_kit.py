@@ -33,8 +33,8 @@ IGNORED_DIRS = {".git", "referencias", "__pycache__", ".venv", "node_modules"}
 ADDITIVE_MODULES: dict[str, list[tuple[str, str]]] = {
     "data": [
         ("extras/data/bus-matrix.md", "docs/data/bus-matrix.md"),
-        ("extras/data/data-contract-template.yaml", "docs/data/data-contract-template.yaml"),
-        ("extras/data/sttm-template.csv", "docs/data/sttm-template.csv"),
+        ("extras/data/_templates/data-contract-template.yaml", "docs/data/_templates/data-contract-template.yaml"),
+        ("extras/data/_templates/sttm-template.csv", "docs/data/_templates/sttm-template.csv"),
         ("extras/data/data-contract.md", ".agents/skills/solo-spec-kit/references/data-contract.md"),
     ],
     "discovery": [
@@ -46,6 +46,18 @@ ADDITIVE_MODULES: dict[str, list[tuple[str, str]]] = {
 }
 
 STRICT_PROSE_PATHS = {"docs/01-VISION.md", "docs/02-GLOSSARY.md"}
+
+TEMPLATE_ONLY_PATHS = (
+    "extras",
+    "docs/examples",
+    "referencias",
+    ".github/scripts/check_wiki.py",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+)
+
+PLACEHOLDER_RE = re.compile(r"\[preencher[^\]]*\]|_preencher_", flags=re.IGNORECASE)
+OPEN_QUESTION_RE = re.compile(r"^\s*-\s*\[\s\]\s*\*\*P-\d+", flags=re.MULTILINE)
 
 
 def slugify(text: str, fallback: str) -> str:
@@ -139,11 +151,12 @@ def cmd_add(module: str, dry_run: bool) -> int:
     return 0
 
 
-def cmd_new_adr(title: str) -> int:
+def cmd_new_adr(title: str, *, status: str = "Proposed", motivador: str = "_preencher_") -> int:
     root = pathlib.Path.cwd()
     clean = title.strip()
     if not clean:
         sys.exit("Erro: informe um título não vazio.")
+    clean_motivador = motivador.strip() or "_preencher_"
     adr_dir = root / "docs/adr"
     template = adr_dir / "0000-template.md"
     if not template.is_file():
@@ -162,13 +175,15 @@ def cmd_new_adr(title: str) -> int:
     today = datetime.date.today().isoformat()
     text = template.read_text(encoding="utf-8")
     text = text.replace("[NNNN]", next_num, 1).replace("[Título curto da decisão]", clean, 1).replace("AAAA-MM-DD", today, 1)
+    if status != "Proposed":
+        text = text.replace("- **Status:** `Proposed`", f"- **Status:** `{status}`", 1)
     target.write_text(text, encoding="utf-8")
     print(f"Criado: {target.relative_to(root)}")
 
     index_file = adr_dir / "README.md"
     if index_file.is_file():
         idx_lines = index_file.read_text(encoding="utf-8").splitlines()
-        new_row = f"| `{next_num}` | [{clean}](./{target.name}) | `Proposed` | {today} | _preencher_ |"
+        new_row = f"| `{next_num}` | [{clean}](./{target.name}) | `{status}` | {today} | {clean_motivador} |"
         cleaned: list[str] = []
         insert_at = len(idx_lines)
         in_table = False
@@ -376,7 +391,104 @@ def check_skills(root: pathlib.Path, errors: list[str]) -> None:
             errors.append(f"[skill] {rel}: name '{meta['name']}' difere da pasta '{skill_file.parent.name}'")
 
 
-def cmd_check(strict_prose: bool, strict_odcs: bool) -> int:
+def check_placeholders(root: pathlib.Path, errors: list[str], warnings: list[str], strict_placeholders: bool) -> None:
+    for md in collect_md_files(root):
+        rel = md.relative_to(root).as_posix()
+        if rel.startswith(("extras/", "docs/examples/", ".agents/")) or rel in (
+            "docs/adr/0000-template.md",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+        ):
+            continue
+        prose = "\n".join(iter_non_fenced_lines(md.read_text(encoding="utf-8")))
+        prose = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), prose, flags=re.DOTALL)
+        for lineno, line in enumerate(prose.splitlines(), 1):
+            if PLACEHOLDER_RE.search(line):
+                msg = f"[placeholder] {rel}:{lineno}: {line.strip()[:100]}"
+                if strict_placeholders:
+                    errors.append(msg)
+                else:
+                    warnings.append(msg)
+
+
+def _count_adrs_by_status(root: pathlib.Path) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    adr_dir = root / "docs/adr"
+    if not adr_dir.is_dir():
+        return counts
+    for p in sorted(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")):
+        if p.name == "0000-template.md":
+            continue
+        text = p.read_text(encoding="utf-8")
+        m = re.search(r"^\s*-\s*\*\*Status:\*\*\s*`([^`]+)`", text, flags=re.MULTILINE)
+        status = m.group(1) if m else "Desconhecido"
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+
+def cmd_status() -> int:
+    root = pathlib.Path.cwd()
+    adr_counts = _count_adrs_by_status(root)
+    adr_summary = ", ".join(f"{k}={v}" for k, v in sorted(adr_counts.items())) or "nenhum"
+
+    open_questions = 0
+    specs_dir = root / "docs/specs"
+    if specs_dir.is_dir():
+        for spec in sorted(specs_dir.glob("*.md")):
+            if spec.name.startswith("_"):
+                continue
+            open_questions += len(OPEN_QUESTION_RE.findall(spec.read_text(encoding="utf-8")))
+
+    ph_errors: list[str] = []
+    ph_warnings: list[str] = []
+    check_placeholders(root, ph_errors, ph_warnings, strict_placeholders=False)
+
+    print(f"ADRs: {adr_summary}")
+    print(f"Perguntas abertas (P-XX) em docs/specs/: {open_questions}")
+    print(f"Placeholders pendentes ([preencher] / _preencher_): {len(ph_warnings)}")
+    print(f"Template extras/ presente: {'sim' if (root / 'extras').is_dir() else 'não'}")
+    print(f"Módulo docs/data/ ativo: {'sim' if (root / 'docs/data').is_dir() else 'não'}")
+    return 0
+
+
+def cmd_clean_template(*, apply: bool) -> int:
+    root = pathlib.Path.cwd()
+    found = [rel for rel in TEMPLATE_ONLY_PATHS if (root / rel).exists()]
+    if not found:
+        print("Nenhum artefato exclusivo do template encontrado.")
+        return 0
+
+    for rel in found:
+        target = root / rel
+        if not apply:
+            print(f"[dry-run] removeria: {rel}")
+            continue
+        if target.is_dir():
+            shutil.rmtree(target)
+        else:
+            target.unlink()
+        print(f"Removido: {rel}")
+
+    if apply:
+        scripts_dir = root / ".github/scripts"
+        if scripts_dir.is_dir() and not any(scripts_dir.iterdir()):
+            scripts_dir.rmdir()
+            print("Removido diretório vazio: .github/scripts")
+        readme = root / "README.md"
+        if readme.is_file() and re.search(r"docs/examples|extras/", readme.read_text(encoding="utf-8")):
+            print("LEMBRETE: substitua README.md pelo README do seu projeto antes de rodar `just check`.")
+        print("Mantidos como guias opcionais: PLAYBOOK.md e checklists/ (remova manualmente se não usar).")
+    else:
+        if "extras" in found:
+            print(
+                "AVISO: se precisar de Dados/BI, Discovery ou DMN, rode `just add-data`, "
+                "`just add-discovery` ou `just add-dmn` antes de `--apply`."
+            )
+        print("Nenhum arquivo removido. Rode com `--apply` para executar a limpeza.")
+    return 0
+
+
+def cmd_check(strict_prose: bool, strict_odcs: bool, strict_placeholders: bool = False) -> int:
     root = pathlib.Path.cwd()
     errors: list[str] = []
     warnings: list[str] = []
@@ -384,6 +496,7 @@ def cmd_check(strict_prose: bool, strict_odcs: bool) -> int:
 
     check_markdown_links(root, errors)
     check_forbidden_connectors(root, errors, warnings, strict_prose=strict_prose)
+    check_placeholders(root, errors, warnings, strict_placeholders=strict_placeholders)
     check_sttm_csvs(root, errors)
     check_odcs_contracts(root, errors, infos, strict_odcs=strict_odcs)
     check_adr_index(root, errors)
@@ -416,6 +529,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_adr = sub.add_parser("new-adr", help="Cria novo ADR numerado e atualiza docs/adr/README.md.")
     p_adr.add_argument("title")
+    p_adr.add_argument("--status", default="Proposed", choices=("Proposed", "Accepted", "Rejected"))
+    p_adr.add_argument("--motivador", default="_preencher_", help="RNF ou requisito para o índice de ADRs.")
 
     p_spec = sub.add_parser("new-spec", help="Cria nova spec Just-in-Time.")
     p_spec.add_argument("name")
@@ -423,9 +538,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_dmn = sub.add_parser("new-dmn", help="Cria nova tabela de decisão (exige `add-dmn` antes).")
     p_dmn.add_argument("name")
 
-    p_check = sub.add_parser("check", help="Valida links, âncoras, e/ou, STTM CSV, ODCS básico, ADRs e skills.")
+    sub.add_parser("status", help="Exibe resumo de ADRs, perguntas abertas e placeholders.")
+
+    p_clean = sub.add_parser(
+        "clean-template",
+        help="Remove artefatos exclusivos do template (dry-run por padrão; use --apply para remover).",
+    )
+    p_clean.add_argument("--apply", action="store_true", help="Executa a remoção efetiva dos artefatos listados.")
+
+    p_check = sub.add_parser(
+        "check",
+        help="Valida links, âncoras, e/ou, placeholders, STTM CSV, ODCS básico, ADRs e skills.",
+    )
     p_check.add_argument("--strict-prose", action="store_true", help="Falha também em avisos de 'e/ou' fora de specs/visão/glossário.")
     p_check.add_argument("--strict-odcs", action="store_true", help="Exige 'datacontract' CLI instalada no PATH.")
+    p_check.add_argument("--strict-placeholders", action="store_true", help="Falha em '[preencher]' ou '_preencher_' fora de exemplos/templates.")
     return parser
 
 
@@ -434,15 +561,23 @@ def main() -> int:
     if args.cmd.startswith("add-"):
         return cmd_add(args.cmd.removeprefix("add-"), dry_run=args.dry_run)
     if args.cmd == "new-adr":
-        return cmd_new_adr(args.title)
+        return cmd_new_adr(args.title, status=args.status, motivador=args.motivador)
     if args.cmd == "new-spec":
         return create_from_spec_template("_template-feature.md", args.name, "", ("[Nome da Feature]", "[Nome da fatia]"))
     if args.cmd == "new-dmn":
         return create_from_spec_template(
             "_template-rules-dmn.md", args.name, "-rules", ("[Nome da Política]",), hint="Rode `just add-dmn` primeiro."
         )
+    if args.cmd == "status":
+        return cmd_status()
+    if args.cmd == "clean-template":
+        return cmd_clean_template(apply=args.apply)
     if args.cmd == "check":
-        return cmd_check(strict_prose=args.strict_prose, strict_odcs=args.strict_odcs)
+        return cmd_check(
+            strict_prose=args.strict_prose,
+            strict_odcs=args.strict_odcs,
+            strict_placeholders=args.strict_placeholders,
+        )
     return 1
 
 

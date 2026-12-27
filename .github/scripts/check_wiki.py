@@ -44,6 +44,8 @@ WIKI_ILLUSTRATIVE_PATHS = {
     "docs/data/bus-matrix.md",
     "docs/data/sttm-template.csv",
     "docs/data/data-contract-template.yaml",
+    "docs/data/_templates/sttm-template.csv",
+    "docs/data/_templates/data-contract-template.yaml",
     "docs/discovery/interview-script.md",
     "docs/specs/_template-rules-dmn.md",
     ".github/copilot-instructions.md",
