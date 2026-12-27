@@ -1,6 +1,7 @@
 # Quality Gates e Regras de Redação
 
-<!-- Checklists binários (passa / não passa). Com cliente externo, Gates 1, 4 e 6 exigem aceite explícito. -->
+<!-- Guia de consulta binário (passa / não passa) — NÃO é formulário para marcar [x] neste arquivo a cada tarefa. -->
+<!-- Fonte única das tabelas EARS, regras de redação e INVEST. Com cliente externo, Gates 1, 4 e 6 exigem aceite explícito. -->
 <!-- Para protótipo ou spike curto, aplique apenas Gates 1, 4 (direto na Issue) e 6. -->
 
 ## Portões de Saída (Gates 1 a 6)

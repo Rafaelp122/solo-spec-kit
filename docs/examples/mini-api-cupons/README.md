@@ -2,7 +2,7 @@
 
 Este diretório mostra, em um mini-domínio clássico de API REST, como o `solo-spec-kit` conecta **visão → vocabulário → spec (+ *delta spec*) → teste automatizado → ADR → contrato OpenAPI** sem burocracia.
 
-> **Outro domínio?** Veja o exemplo de Dados/BI em [`extras/data/example-mini-pedidos/`](../../../extras/data/example-mini-pedidos/README.md). Quando começar seu próprio projeto, pode apagar `docs/examples/` com `rm -rf docs/examples`.
+> **Outro domínio?** Veja o exemplo de Dados/BI em [`extras/data/example-mini-pedidos/`](../../../extras/data/example-mini-pedidos/README.md). Quando começar seu próprio projeto, use `just clean-template` (dry-run) e `just clean-template --apply`.
 
 ## Percurso do Exemplo
 

@@ -7,7 +7,7 @@ Guia offline curto para ficar no seu projeto mesmo depois que você trocar o `RE
 - **Teto pré-código:** 15–30 min em protótipo/CLI/spike; 1–3 h em app web/backend; 1–2 dias intercalados se houver cliente externo e dados/BI.
 - **Solo próprio vs. cliente externo:** sozinho, os *Quality Gates* freiam perfeccionismo e *scope creep*. Com cliente externo, **Gates 1, 4 e 6** exigem aceite explícito.
 - **Fonte única de status:** `docs/03-ROADMAP.md` define espinha dorsal, corte do MVP e Icebox; o status vivo fica exclusivamente nas **GitHub Issues**.
-- **Núcleo vs. exemplos:** ao remover `extras/` e `docs/examples/` no seu projeto, troque também o `README.md` pelo README do seu app (os links de exemplo ficam apenas nele).
+- **Núcleo vs. exemplos:** após ativar os extras necessários, use `just clean-template` (dry-run) e `just clean-template --apply` para remover `extras/`, `docs/examples/`, `referencias/`, `CHANGELOG.md`, `CONTRIBUTING.md` e `.github/scripts/check_wiki.py`, e troque o `README.md` pelo README do seu app. `PLAYBOOK.md` e `checklists/quality-gates.md` permanecem como guias offline opcionais.
 
 ## Fluxo das 6 Etapas
 
@@ -38,14 +38,18 @@ just add-discovery                # Roteiro de entrevista e observação (45 min
 just add-dmn                      # Template de tabela de decisão (DMN)
 
 # Geradores
-just new-adr "Autenticacao JWT"   # cria docs/adr/NNNN-slug.md e atualiza docs/adr/README.md
+just new-adr "Autenticacao JWT" --status Proposed --motivador "RNF-01"
 just new-spec "Calculo de Frete"  # cria docs/specs/calculo-de-frete.md
 just new-dmn "Politica Desconto"  # cria docs/specs/politica-desconto-rules.md (após add-dmn)
 
-# Verificação local (Python stdlib pura — zero PyYAML)
-just test                         # python3 -m unittest discover -s tests -v
-just check                        # links, âncoras, e/ou, STTM, ODCS básico, ADRs e skills
+# Limpeza pós-template e status (Python stdlib pura — zero PyYAML)
+just clean-template               # dry-run: lista artefatos exclusivos do template
+just clean-template --apply       # remove extras/, exemplos, CHANGELOG/CONTRIBUTING do kit e check_wiki.py
+just status                       # resumo de ADRs, perguntas P-XX e placeholders
+just test                         # testes do utilitário solo_kit (não substitui testes do app)
+just check                        # links, âncoras, e/ou, placeholders, STTM, ODCS básico, ADRs e skills
 just check --strict-prose         # também falha em avisos de 'e/ou' na prosa geral
+just check --strict-placeholders  # também falha em '[preencher]' ou '_preencher_'
 just check --strict-odcs          # exige `datacontract` CLI para validação ODCS oficial
 ```
 

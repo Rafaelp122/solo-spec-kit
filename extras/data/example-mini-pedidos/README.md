@@ -12,5 +12,5 @@ Este diretório mostra, em um único mini-domínio de ETL/BI coerente, como o m�
 4. **Decisão cara (ADR):** [`0001-rejeitar-status-desconhecido.md`](./0001-rejeitar-status-desconhecido.md) — por que rejeitar status desconhecido em vez de gravar `"desconhecido"`.
 5. **Contrato de dados (em `extras/data/`):**
    - Matriz Bus e KPI: [`../bus-matrix.md`](../bus-matrix.md) (`fct_pedidos` = 1 pedido consolidado)
-   - STTM (4 colunas completas): [`../sttm-template.csv`](../sttm-template.csv)
-   - Contrato ODCS v3.2.0: [`../data-contract-template.yaml`](../data-contract-template.yaml)
+   - STTM (4 colunas completas): [`../_templates/sttm-template.csv`](../_templates/sttm-template.csv)
+   - Contrato ODCS v3.2.0: [`../_templates/data-contract-template.yaml`](../_templates/data-contract-template.yaml)

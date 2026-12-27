@@ -56,6 +56,6 @@ Funcionalidade: [Nome da fatia]
 - **Entrada:**
 - **Saída esperada:**
 - **Erros previstos:**
-- **Link de contrato:** <!-- ex.: openapi.yaml, CLI flags/exit codes ou docs/data/data-contract-template.yaml -->
+- **Link de contrato:** <!-- ex.: openapi.yaml, CLI flags/exit codes ou docs/data/contracts/*.odcs.yaml (modelo em docs/data/_templates/data-contract-template.yaml) -->
 
 <!-- Gate 4: ../../checklists/quality-gates.md#gate-4--especificação-e-contratos -->

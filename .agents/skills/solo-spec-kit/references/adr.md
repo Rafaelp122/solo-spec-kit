@@ -13,7 +13,7 @@ Antes de criar qualquer arquivo, pergunte:
 
 ## Passo a passo
 
-1. **Crie pelo `justfile`:** execute `just new-adr "Titulo curto"` (ou `python3 scripts/solo_kit.py new-adr "Titulo curto"`). O comando gera `docs/adr/NNNN-slug.md` a partir de [docs/adr/0000-template.md](../../../../docs/adr/0000-template.md) (adaptado de MADR v4.0.0) com data atual, numeração sequencial e **já insere a linha em [docs/adr/README.md](../../../../docs/adr/README.md)**.
+1. **Crie pelo `justfile`:** execute `just new-adr "Titulo curto" --status Proposed --motivador "RNF-01"` (ou `python3 scripts/solo_kit.py new-adr ...`). O comando gera `docs/adr/NNNN-slug.md` a partir de [docs/adr/0000-template.md](../../../../docs/adr/0000-template.md) (adaptado de MADR v4.0.0) com data atual, numeração sequencial e **já insere a linha em [docs/adr/README.md](../../../../docs/adr/README.md)**. *(Execute chamadas a `new-adr` sequencialmente, nunca em paralelo, pois ambas atualizam o mesmo índice.)*
 2. **Preencha todos os blocos com objetividade:**
    - **Status:** `Proposed` (ou `Accepted` se já validado — atualize também a coluna Status em `docs/adr/README.md`).
    - **Contexto e Problema:** 2–3 frases sobre o problema e o que forçou a decisão agora.

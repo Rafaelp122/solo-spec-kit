@@ -12,7 +12,7 @@
 
 ## Fonte da Verdade (Docs-as-Code)
 
-Antes de implementar **feature nova, alterar regra de negócio ou decisão arquitetural**, consulte apenas os arquivos relevantes *(não é necessário ler todas as docs em bugfix trivial)*:
+Antes de implementar **feature nova, alterar regra de negócio ou decisão arquitetural**, consulte apenas os arquivos relevantes *(não é necessário ler todas as docs em bugfix trivial; se `docs/data/bus-matrix.md` existir, consulte-o antes de alterar KPI ou grão)*:
 
 - [README.md](./README.md) — visão geral e comandos iniciais
 - [PLAYBOOK.md](./PLAYBOOK.md) — guia enxuto das 6 etapas, *Brownfield* e cola de comandos
@@ -22,7 +22,7 @@ Antes de implementar **feature nova, alterar regra de negócio ou decisão arqui
 - [docs/04-ARCHITECTURE.md](./docs/04-ARCHITECTURE.md) — módulos, fronteiras, RNFs e Runbook mínimo
 - [docs/adr/README.md](./docs/adr/README.md) — índice de decisões (regra dos 3 meses)
 - [docs/specs/](./docs/specs/_template-feature.md) — specs *Just-in-Time* (EARS + Gherkin + *delta*)
-- `extras/` — módulos opcionais (`data/`, `discovery/`, `dmn/`; copie com `just add-*`)
+- `extras/` — módulos opcionais (`data/`, `discovery/`, `dmn/`; copie com `just add-*` e limpe depois com `just clean-template --apply`)
 - [checklists/quality-gates.md](./checklists/quality-gates.md) — Gates 1–6, padrões EARS, regras de redação e INVEST
 - [.github/ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE/vertical-slice.yml) — `vertical-slice.yml`, `spike.yml`, `bug.yml` e [PR Template](./.github/PULL_REQUEST_TEMPLATE.md)
 

@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes do `solo-spec-kit` são registradas aqui.
 
+## v0.4 — Desacoplamento pós-template, `clean-template`, `status` e `_templates/` (2026-12-26)
+
+### Corrigido
+- `tests/test_solo_kit.py`: `test_new_adr_creates_sequential_and_updates_index` passou a calcular `n1`/`n2` dinamicamente (funciona mesmo após o projeto criar ADRs reais).
+- `tests/test_solo_kit.py`: testes que dependem de `extras/` ou `.github/scripts/check_wiki.py` agora usam `@unittest.skipUnless(...)` para não quebrar projetos derivados após limpeza do template.
+
+### Adicionado
+- `just clean-template` / `just clean-template --apply` (`scripts/solo_kit.py`): remove com segurança `extras/`, `docs/examples/`, `referencias/`, `.github/scripts/check_wiki.py`, `CHANGELOG.md` e `CONTRIBUTING.md` (dry-run por padrão com aviso preventivo de `add-*`).
+- `just status`: exibe resumo de ADRs por status, perguntas abertas (`P-XX`) em `docs/specs/`, placeholders pendentes e módulos ativos.
+- `just new-adr "..." --status ... --motivador ...`: preenche status e motivador diretamente no ADR e em `docs/adr/README.md`.
+- `just check --strict-placeholders`: avisa sobre `[preencher]` / `_preencher_` por padrão e falha com a flag ativa.
+
+### Melhorado
+- `just add-data` agora copia `sttm-template.csv` e `data-contract-template.yaml` para `docs/data/_templates/` (espelhado em `extras/data/_templates/`), evitando misturar o exemplo `fct_pedidos` com contratos finais `docs/data/contracts/*.odcs.yaml`.
+- `README.md`, `PLAYBOOK.md`, `AGENTS.md`, `checklists/quality-gates.md`, `extras/README.md`, `data-contract.md`, `adr.md` e `init.md` atualizados (deixando claro que `quality-gates.md` é guia de consulta, `just test` testa o `solo_kit` e `new-adr` deve rodar sequencialmente).
+
 ## v0.3 — Núcleo único anti-burocracia + `extras/` (2026-12-21)
 
 ### Mudanças incompatíveis (*Breaking Changes*)

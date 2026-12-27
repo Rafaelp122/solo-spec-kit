@@ -11,7 +11,7 @@ Princípio: **teto pré-código leve** (15–30 min para protótipo/CLI/spike; 1
    - Dados / ETL / BI (`ODCS v3.2.0` + STTM + Bus Matrix): `just add-data` *(instala também `references/data-contract.md`)*.
    - Cliente ou usuários externos (roteiro de entrevista): `just add-discovery`.
    - Regras combinatórias densas (tabela DMN): `just add-dmn`.
-   - Depois de escolher, o usuário pode apagar `extras/` e `docs/examples/` com `rm -rf extras docs/examples` se quiser limpar o repo.
+   - Depois de escolher, rode `just clean-template` (dry-run) e `just clean-template --apply` para remover `extras/`, `docs/examples/`, `referencias/`, `CHANGELOG.md`, `CONTRIBUTING.md` e `.github/scripts/check_wiki.py` mantendo `just test` e `just check` verdes.
 3. **Atualize [AGENTS.md](../../../../AGENTS.md)** preenchendo nome, cliente externo, stack, comandos e 5–8 guardrails seguindo [guardrails.md](./guardrails.md).
 4. **Conduza 1–2 rodadas curtas de esclarecimento antes de preencher docs (máx. 3–4 perguntas por vez):**
    - Qual dor concreta (fato passado recente) este projeto resolve e quem sofre com ela?

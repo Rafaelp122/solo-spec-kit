@@ -31,6 +31,6 @@
 ## Regras de Validação
 
 - Toda linha nova da matriz exige **inspeção dos dados reais** (*data profiling*) da origem antes de escrever o STTM.
-- Mapeamento campo a campo (partindo do destino): [`sttm-template.csv`](./sttm-template.csv).
-- Contrato versionado de saída e qualidade: [`data-contract-template.yaml`](./data-contract-template.yaml).
+- Mapeamento campo a campo (partindo do destino): [`_templates/sttm-template.csv`](./_templates/sttm-template.csv).
+- Contrato versionado de saída e qualidade: [`_templates/data-contract-template.yaml`](./_templates/data-contract-template.yaml).
 - Rode `just check` para validar o CSV e a estrutura do contrato ODCS v3.2.0.

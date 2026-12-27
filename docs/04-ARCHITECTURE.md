@@ -19,7 +19,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | _Ex.: Frontend → API Core_ | _Entrada_ | _Síncrono (HTTP)_ | _OpenAPI v3.1_ | _ex.: `openapi.yaml`_ |
 | _Ex.: Usuário → CLI_ | _Entrada_ | _Flags / stdin / stdout_ | _Exit codes + `--help`_ | _ex.: `README.md`_ |
-| _Ex.: ERP → DW (extra `data/`)_ | _Entrada_ | _Lote (diário)_ | _ODCS v3.2.0_ | _ex.: `docs/data/data-contract-template.yaml`_ |
+| _Ex.: ERP → DW (extra `data/`)_ | _Entrada_ | _Lote (diário)_ | _ODCS v3.2.0_ | _ex.: `docs/data/contracts/*.odcs.yaml` (modelo em `docs/data/_templates/data-contract-template.yaml`)_ |
 | | | | | |
 
 ## Requisitos Não Funcionais de Sobrevivência (RNFs)

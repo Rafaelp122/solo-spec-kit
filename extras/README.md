@@ -6,7 +6,7 @@ Quando o seu projeto precisar de algum deles, copie de forma **aditiva** (nenhum
 
 | Módulo | Quando ativar | Comando com `just` | Sem `just` |
 | --- | --- | --- | --- |
-| **`data/`** | Pipelines ETL/ELT, Data Warehouse, BI ou contratos `ODCS v3.2.0` (`bus-matrix.md`, `sttm-template.csv`, `data-contract-template.yaml` + referência `data-contract.md` na skill) | `just add-data` | `python3 scripts/solo_kit.py add-data` |
+| **`data/`** | Pipelines ETL/ELT, Data Warehouse, BI ou contratos `ODCS v3.2.0` (`bus-matrix.md`, `_templates/sttm-template.csv`, `_templates/data-contract-template.yaml` + referência `data-contract.md` na skill) | `just add-data` | `python3 scripts/solo_kit.py add-data` |
 | **`discovery/`** | Cliente ou usuários externos (roteiro de entrevista e observação de 45 min) | `just add-discovery` | `python3 scripts/solo_kit.py add-discovery` |
 | **`dmn/`** | Regras combinatórias densas (preço, imposto, elegibilidade, comissão, alçadas) | `just add-dmn` | `python3 scripts/solo_kit.py add-dmn` |
 
@@ -18,8 +18,9 @@ Quando o seu projeto precisar de algum deles, copie de forma **aditiva** (nenhum
 
 ## Limpando seu projeto depois de criar
 
-Depois de ativar os módulos que precisar (ou se não usar nenhum), você pode remover os exemplos e extras não usados e substituir o `README.md` pelo do seu projeto (para manter `just check` sem links pendentes):
+Depois de ativar os módulos que precisar (ou se não usar nenhum), remova os artefatos exclusivos do template (`extras/`, `docs/examples/`, `referencias/`, `CHANGELOG.md`, `CONTRIBUTING.md` e `.github/scripts/check_wiki.py`) e substitua o `README.md` pelo do seu projeto:
 
 ```bash
-rm -rf extras docs/examples
+just clean-template           # dry-run: mostra o que seria removido
+just clean-template --apply   # remove com segurança (mantém just test e just check verdes)
 ```

@@ -35,15 +35,17 @@ just add-discovery                # Roteiro de entrevista e observação (45 min
 just add-dmn                      # Template de tabela de decisão (DMN)
 
 # 2. Crie artefatos sob demanda:
-just new-adr "Autenticacao JWT"   # cria docs/adr/NNNN-slug.md e atualiza docs/adr/README.md
+just new-adr "Autenticacao JWT" --status Proposed --motivador "RNF-01"
 just new-spec "Calculo de Frete"  # cria docs/specs/calculo-de-frete.md (EARS + Gherkin + Delta)
 
-# 3. Verifique integridade (stdlib pura — zero pip install):
-just test                         # suíte unittest do solo_kit
-just check                        # links, âncoras, e/ou, STTM, ODCS básico, ADRs e skills
+# 3. Verifique integridade e status (stdlib pura — zero pip install):
+just status                       # resumo de ADRs, perguntas P-XX e placeholders
+just test                         # suíte unittest do solo_kit (não substitui testes do app)
+just check                        # links, âncoras, e/ou, placeholders, STTM, ODCS básico, ADRs e skills
+just check --strict-placeholders  # falha se restar '[preencher]' ou '_preencher_'
 ```
 
-*(Opcional, ao limpar seu projeto novo: `rm -rf extras docs/examples` e substitua este `README.md` pelo README do seu projeto para manter `just check` verde.)*
+*(Ao iniciar seu projeto novo, remova os artefatos exclusivos do template — `extras/`, `docs/examples/`, `referencias/`, `CHANGELOG.md`, `CONTRIBUTING.md` e `.github/scripts/check_wiki.py` — com `just clean-template` (dry-run) seguido de `just clean-template --apply`, e substitua este `README.md` pelo README do seu app.)*
 
 *(Opcional, uma única vez no GitHub)* crie as labels usadas pelos Issue Forms:
 
