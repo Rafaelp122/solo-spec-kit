@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run unit tests (stdlib)
-        run: python3 -m unittest discover -s tests -v
+      - name: Run solo_kit unit tests (stdlib)
+        run: python3 -m unittest scripts/test_solo_kit.py -v
+      - name: Run solo_kit status
+        run: python3 scripts/solo_kit.py status
       - name: Run solo_kit check
         run: python3 scripts/solo_kit.py check

@@ -37,7 +37,7 @@ body:
     id: spec
     attributes:
       label: Spec detalhada ou delta (opcional)
-      description: Se a regra não couber aqui, crie com `just new-spec "Nome"` (ou use o bloco Delta para alterar feature existente; para tabela de decisão, `just add-dmn` + `just new-dmn`).
+      description: Se a regra não couber aqui, crie com `just new spec "Nome"` (ou use o bloco Delta para alterar feature existente; para tabela de decisão, `just new dmn "Política"`).
       placeholder: "docs/specs/..."
     validations:
       required: false

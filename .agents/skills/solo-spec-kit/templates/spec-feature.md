@@ -1,12 +1,14 @@
 # Spec de Fatia — [Nome da Feature]
 
-<!-- Uso Just-in-Time: crie via `just new-spec "Nome"` apenas para fluxos não triviais que não cabem numa Issue (15–30 min). -->
+- **Status:** `Rascunho` <!-- Mude para `Aprovado` após revisão humana do Gate 4 (e antes de codificar se houver pergunta bloqueante). -->
+
+<!-- Uso Just-in-Time: crie via `just new spec "Nome"` apenas para fluxos não triviais que não cabem numa Issue (15–30 min). -->
 
 ## Objetivo da Fatia
 
 - **Issue:** `#___`
-- **Resumo:**
-- **Glossário afetado:** <!-- Liste termos novos ou alterados para atualizar em ../02-GLOSSARY.md -->
+- **Resumo:** `[ABERTO]`
+- **Glossário afetado:** <!-- Liste termos novos ou alterados para atualizar em `docs/02-GLOSSARY.md` -->
 
 ## Regras de Negócio (EARS)
 
@@ -56,6 +58,6 @@ Funcionalidade: [Nome da fatia]
 - **Entrada:**
 - **Saída esperada:**
 - **Erros previstos:**
-- **Link de contrato:** <!-- ex.: openapi.yaml, CLI flags/exit codes ou docs/data/data-contract-template.yaml -->
+- **Link de contrato:** <!-- ex.: openapi.yaml, asyncapi.yaml, CLI flags/exit codes ou docs/data/contracts/<slug>.odcs.yaml -->
 
 <!-- Gate 4: ../../checklists/quality-gates.md#gate-4--especificação-e-contratos -->

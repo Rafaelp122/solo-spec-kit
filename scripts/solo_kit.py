@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Utilitário do solo-spec-kit (stdlib pura): geradores, extras aditivos e check."""
+"""Utilitário do solo-spec-kit v0.5 (stdlib pura): geração sob demanda, status e check."""
 
 from __future__ import annotations
 
 import argparse
 import csv
 import datetime
+import json
 import pathlib
 import re
 import shutil
@@ -29,23 +30,24 @@ EXPECTED_STTM_HEADER = [
 ]
 
 IGNORED_DIRS = {".git", "referencias", "__pycache__", ".venv", "node_modules"}
+TEMPLATES_DIR = pathlib.Path(".agents/skills/solo-spec-kit/templates")
+STRICT_PROSE_PATHS = {"docs/01-VISION.md", "docs/02-GLOSSARY.md"}
 
-ADDITIVE_MODULES: dict[str, list[tuple[str, str]]] = {
-    "data": [
-        ("extras/data/bus-matrix.md", "docs/data/bus-matrix.md"),
-        ("extras/data/data-contract-template.yaml", "docs/data/data-contract-template.yaml"),
-        ("extras/data/sttm-template.csv", "docs/data/sttm-template.csv"),
-        ("extras/data/data-contract.md", ".agents/skills/solo-spec-kit/references/data-contract.md"),
-    ],
-    "discovery": [
-        ("extras/discovery/interview-script.md", "docs/discovery/interview-script.md"),
-    ],
-    "dmn": [
-        ("extras/dmn/_template-rules-dmn.md", "docs/specs/_template-rules-dmn.md"),
-    ],
+STAGE_DOCS: dict[str, pathlib.Path] = {
+    "vision": pathlib.Path("docs/01-VISION.md"),
+    "glossary": pathlib.Path("docs/02-GLOSSARY.md"),
+    "architecture": pathlib.Path("docs/04-ARCHITECTURE.md"),
+    "roadmap": pathlib.Path("docs/03-ROADMAP.md"),
 }
 
-STRICT_PROSE_PATHS = {"docs/01-VISION.md", "docs/02-GLOSSARY.md"}
+STAGE_PREREQS: dict[str, tuple[str, ...]] = {
+    "domain": ("vision",),
+    "roadmap": ("glossary", "architecture"),
+}
+
+STATUS_RE = re.compile(r"^\s*-\s*\*\*Status:\*\*\s*`([^`]+)`", flags=re.MULTILINE)
+OPEN_QUESTION_RE = re.compile(r"^\s*-\s*\[\s\]\s*\*\*P-\d+", flags=re.MULTILINE)
+OPEN_MARKER_RE = re.compile(r"\[ABERTO\b[^\]]*\]", flags=re.IGNORECASE)
 
 
 def slugify(text: str, fallback: str) -> str:
@@ -57,6 +59,10 @@ def heading_slug(heading_text: str) -> str:
     raw = heading_text.strip().lower()
     raw = re.sub(r"[^\w\s-]", "", raw)
     return re.sub(r"\s", "-", raw)
+
+
+def _md_cell(text: str) -> str:
+    return text.replace("|", r"\|")
 
 
 def iter_non_fenced_lines(text: str) -> list[str]:
@@ -88,12 +94,21 @@ def strip_non_prose(text: str) -> str:
     return prose
 
 
+def _is_under_templates(rel_posix: str) -> bool:
+    prefix = TEMPLATES_DIR.as_posix().rstrip("/") + "/"
+    return rel_posix.startswith(prefix)
+
+
 def collect_md_files(root: pathlib.Path) -> list[pathlib.Path]:
-    return [
-        p
-        for p in sorted(root.rglob("*.md"))
-        if not (set(p.relative_to(root).parts) & IGNORED_DIRS)
-    ]
+    result: list[pathlib.Path] = []
+    for p in sorted(root.rglob("*.md")):
+        rel = p.relative_to(root)
+        if set(rel.parts) & IGNORED_DIRS:
+            continue
+        if _is_under_templates(rel.as_posix()):
+            continue
+        result.append(p)
+    return result
 
 
 def collect_anchors(md_file: pathlib.Path) -> set[str]:
@@ -110,70 +125,198 @@ def collect_anchors(md_file: pathlib.Path) -> set[str]:
     return anchors
 
 
-def cmd_add(module: str, dry_run: bool) -> int:
+def _read_doc_status(path: pathlib.Path) -> str:
+    if not path.is_file():
+        return "não criado"
+    m = STATUS_RE.search(path.read_text(encoding="utf-8"))
+    return m.group(1) if m else "sem status"
+
+
+def _check_stage_prereqs(root: pathlib.Path, stage: str, *, force: bool) -> int:
+    pending: list[str] = []
+    for key in STAGE_PREREQS.get(stage, ()):
+        rel = STAGE_DOCS[key]
+        status = _read_doc_status(root / rel)
+        if status.lower() != "aprovado":
+            pending.append(f"{rel.as_posix()} ({status})")
+    if not pending:
+        return 0
+    joined = ", ".join(pending)
+    if force:
+        print(f"AVISO: avançando '{stage}' com --force; etapa(s) pendente(s): {joined}.", file=sys.stderr)
+        return 0
+    print(
+        f"BLOQUEADO: para criar '{stage}', aprove antes: {joined}.\n"
+        "Revise com o usuário, mude `- **Status:**` para `Aprovado` ou passe `--force` "
+        "(ex.: protótipo/spike curto).",
+        file=sys.stderr,
+    )
+    return 2
+
+
+def _warn_if_vision_pending(root: pathlib.Path) -> None:
+    rel = STAGE_DOCS["vision"]
+    status = _read_doc_status(root / rel)
+    if status.lower() != "aprovado":
+        print(f"AVISO: {rel.as_posix()} está '{status}' — revise Gate 1 antes de aprofundar detalhes.", file=sys.stderr)
+
+
+def _create_from_template(
+    root: pathlib.Path,
+    src_rel: str,
+    dst_rel: str | pathlib.Path,
+    *,
+    dry_run: bool,
+    replacements: tuple[tuple[str, str, int], ...] = (),
+) -> bool:
+    src = root / TEMPLATES_DIR / src_rel
+    dst = root / dst_rel
+    rel_dst = pathlib.Path(dst_rel).as_posix()
+    if not src.is_file():
+        sys.exit(f"Erro: template não encontrado em {(TEMPLATES_DIR / src_rel).as_posix()}.")
+    if dst.exists():
+        print(f"Pulado (já existe): {rel_dst}")
+        return False
+    if dry_run:
+        print(f"[dry-run] criaria: {rel_dst}")
+        return True
+    text = src.read_text(encoding="utf-8")
+    for old, new, count in replacements:
+        text = text.replace(old, new, count)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(text, encoding="utf-8")
+    print(f"Criado: {rel_dst}")
+    return True
+
+
+def cmd_new_vision(*, dry_run: bool) -> int:
     root = pathlib.Path.cwd()
-    mappings = ADDITIVE_MODULES[module]
-    copied = 0
-    for src_rel, dst_rel in mappings:
-        src = root / src_rel
-        dst = root / dst_rel
-        if not src.is_file():
-            sys.exit(f"Erro: origem não encontrada em {src_rel}.")
-        if dst.exists():
-            print(f"Pulado (já existe): {dst_rel}")
-            continue
-        if dry_run:
-            print(f"[dry-run] copiaria: {src_rel} -> {dst_rel}")
-        else:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            print(f"Copiado: {dst_rel}")
-        copied += 1
-    if not dry_run:
-        if copied == 0:
-            print(f"Módulo '{module}' já estava totalmente ativo.")
-        elif module == "data":
-            print("Próximo passo: rode `just check` (e opcionalmente `just add-discovery` se houver cliente externo).")
-        elif module == "dmn":
-            print('Próximo passo: crie uma tabela com `just new-dmn "Nome da Política"`.')
+    created = _create_from_template(root, "01-VISION.md", STAGE_DOCS["vision"], dry_run=dry_run)
+    if created and not dry_run:
+        print("Próximo passo: entreviste o usuário, substitua `[ABERTO]` e só avance após Status `Aprovado`.")
     return 0
 
 
-def cmd_new_adr(title: str) -> int:
+def cmd_new_domain(*, dry_run: bool, force: bool) -> int:
+    root = pathlib.Path.cwd()
+    gate = _check_stage_prereqs(root, "domain", force=force)
+    if gate != 0:
+        return gate
+    c1 = _create_from_template(root, "02-GLOSSARY.md", STAGE_DOCS["glossary"], dry_run=dry_run)
+    c2 = _create_from_template(root, "04-ARCHITECTURE.md", STAGE_DOCS["architecture"], dry_run=dry_run)
+    if (c1 or c2) and not dry_run:
+        print("Próximo passo: revise termos/fronteiras/RNFs e marque `Aprovado` nos dois arquivos antes de `just new roadmap`.")
+    return 0
+
+
+def cmd_new_roadmap(*, dry_run: bool, force: bool) -> int:
+    root = pathlib.Path.cwd()
+    gate = _check_stage_prereqs(root, "roadmap", force=force)
+    if gate != 0:
+        return gate
+    created = _create_from_template(root, "03-ROADMAP.md", STAGE_DOCS["roadmap"], dry_run=dry_run)
+    if created and not dry_run:
+        print("Próximo passo: separe Spikes/contratos de fatias verticais (1–3 dias) e marque `Aprovado` após revisão.")
+    return 0
+
+
+def cmd_new_spec(name: str, *, dry_run: bool) -> int:
+    root = pathlib.Path.cwd()
+    clean = name.strip()
+    if not clean:
+        sys.exit("Erro: informe um nome não vazio.")
+    dst_rel = pathlib.Path("docs/specs") / f"{slugify(clean, 'feature')}.md"
+    if (root / dst_rel).exists():
+        sys.exit(f"Erro: arquivo já existe: {dst_rel.as_posix()}")
+    _warn_if_vision_pending(root)
+    _create_from_template(
+        root,
+        "spec-feature.md",
+        dst_rel,
+        dry_run=dry_run,
+        replacements=(("[Nome da Feature]", clean, 1), ("[Nome da fatia]", clean, 1)),
+    )
+    return 0
+
+
+def cmd_new_dmn(name: str, *, dry_run: bool) -> int:
+    root = pathlib.Path.cwd()
+    clean = name.strip()
+    if not clean:
+        sys.exit("Erro: informe um nome não vazio.")
+    dst_rel = pathlib.Path("docs/specs") / f"{slugify(clean, 'politica')}-rules.md"
+    if (root / dst_rel).exists():
+        sys.exit(f"Erro: arquivo já existe: {dst_rel.as_posix()}")
+    _warn_if_vision_pending(root)
+    _create_from_template(
+        root,
+        "dmn/rules-dmn.md",
+        dst_rel,
+        dry_run=dry_run,
+        replacements=(("[Nome da Política]", clean, 1),),
+    )
+    return 0
+
+
+def cmd_new_adr(title: str, *, status: str = "Proposed", motivador: str = "", dry_run: bool = False) -> int:
     root = pathlib.Path.cwd()
     clean = title.strip()
     if not clean:
         sys.exit("Erro: informe um título não vazio.")
+    clean_motivador = motivador.strip()
+
     adr_dir = root / "docs/adr"
-    template = adr_dir / "0000-template.md"
-    if not template.is_file():
-        sys.exit("Erro: template não encontrado em docs/adr/0000-template.md.")
+    template_path = root / TEMPLATES_DIR / "adr-0000.md"
+    if not template_path.is_file():
+        sys.exit(f"Erro: template não encontrado em {(TEMPLATES_DIR / 'adr-0000.md').as_posix()}.")
 
     nums = [
         int(m.group(1))
-        for p in adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")
+        for p in (adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md") if adr_dir.is_dir() else ())
         if p.name != "0000-template.md" and (m := re.match(r"^(\d{4})-", p.name))
     ]
     next_num = f"{max(nums, default=0) + 1:04d}"
     target = adr_dir / f"{next_num}-{slugify(clean, 'decisao')}.md"
     if target.exists():
-        sys.exit(f"Erro: arquivo já existe: {target.relative_to(root)}")
+        sys.exit(f"Erro: arquivo já existe: {target.relative_to(root).as_posix()}")
+
+    _warn_if_vision_pending(root)
+    index_rel = pathlib.Path("docs/adr/README.md")
+    if dry_run:
+        if not (root / index_rel).exists():
+            print(f"[dry-run] criaria: {index_rel.as_posix()}")
+        print(f"[dry-run] criaria: {target.relative_to(root).as_posix()}")
+        return 0
+
+    _create_from_template(root, "adr-README.md", index_rel, dry_run=False)
 
     today = datetime.date.today().isoformat()
-    text = template.read_text(encoding="utf-8")
+    text = template_path.read_text(encoding="utf-8")
     text = text.replace("[NNNN]", next_num, 1).replace("[Título curto da decisão]", clean, 1).replace("AAAA-MM-DD", today, 1)
+    if status != "Proposed":
+        text = text.replace("- **Status:** `Proposed`", f"- **Status:** `{status}`", 1)
+    if clean_motivador:
+        text = re.sub(
+            r"(## Motivadores \(Decision Drivers\)\s*(?:<!--.*?-->\s*)?)- \[ \]",
+            lambda m: f"{m.group(1)}- {clean_motivador}",
+            text,
+            count=1,
+            flags=re.DOTALL,
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
-    print(f"Criado: {target.relative_to(root)}")
+    print(f"Criado: {target.relative_to(root).as_posix()}")
 
-    index_file = adr_dir / "README.md"
+    index_file = root / index_rel
     if index_file.is_file():
         idx_lines = index_file.read_text(encoding="utf-8").splitlines()
-        new_row = f"| `{next_num}` | [{clean}](./{target.name}) | `Proposed` | {today} | _preencher_ |"
+        idx_motivador = _md_cell(clean_motivador) if clean_motivador else "[ABERTO]"
+        new_row = f"| `{next_num}` | [{_md_cell(clean)}](./{target.name}) | `{status}` | {today} | {idx_motivador} |"
         cleaned: list[str] = []
         insert_at = len(idx_lines)
         in_table = False
         for line in idx_lines:
-            if line.startswith("| `0000` |"):
+            if line.startswith("| ID | Título |"):
                 in_table = True
                 cleaned.append(line)
                 insert_at = len(cleaned)
@@ -186,28 +329,47 @@ def cmd_new_adr(title: str) -> int:
             cleaned.append(line)
         cleaned.insert(insert_at, new_row)
         index_file.write_text("\n".join(cleaned) + "\n", encoding="utf-8")
-        print(f"Índice atualizado: {index_file.relative_to(root)}")
+        print(f"Índice atualizado: {index_rel.as_posix()}")
     return 0
 
 
-def create_from_spec_template(template_name: str, name: str, suffix: str, placeholders: tuple[str, ...], hint: str = "") -> int:
+def cmd_new_data(*, dry_run: bool) -> int:
+    root = pathlib.Path.cwd()
+    _warn_if_vision_pending(root)
+    created = _create_from_template(root, "data/bus-matrix.md", "docs/data/bus-matrix.md", dry_run=dry_run)
+    if created and not dry_run:
+        print('Próximo passo: faça data profiling real e crie cada contrato com `just new contract "<nome>"`.')
+    return 0
+
+
+def cmd_new_contract(name: str, *, dry_run: bool) -> int:
     root = pathlib.Path.cwd()
     clean = name.strip()
     if not clean:
-        sys.exit("Erro: informe um nome não vazio.")
-    specs_dir = root / "docs/specs"
-    template = specs_dir / template_name
-    if not template.is_file():
-        extra = f" {hint}" if hint else ""
-        sys.exit(f"Erro: template não encontrado em docs/specs/{template_name}.{extra}")
-    target = specs_dir / f"{slugify(clean, 'feature')}{suffix}.md"
-    if target.exists():
-        sys.exit(f"Erro: arquivo já existe: {target.relative_to(root)}")
-    text = template.read_text(encoding="utf-8")
-    for ph in placeholders:
-        text = text.replace(ph, clean, 1)
-    target.write_text(text, encoding="utf-8")
-    print(f"Criado: {target.relative_to(root)}")
+        sys.exit("Erro: informe um nome não vazio para o dataset/tabela.")
+    slug = slugify(clean, "dataset")
+    table_id = slug.replace("-", "_")
+    _warn_if_vision_pending(root)
+    if not (root / "docs/data/bus-matrix.md").is_file():
+        print("AVISO: docs/data/bus-matrix.md ainda não existe — considere rodar `just new data` antes.", file=sys.stderr)
+
+    contract_rel = pathlib.Path("docs/data/contracts") / f"{slug}.odcs.yaml"
+    sttm_rel = pathlib.Path("docs/data") / f"sttm-{slug}.csv"
+    _create_from_template(
+        root,
+        "data/data-contract.odcs.yaml",
+        contract_rel,
+        dry_run=dry_run,
+        replacements=(("<slug>", table_id, -1), ("<nome>", json.dumps(clean, ensure_ascii=False), 1)),
+    )
+    _create_from_template(root, "data/sttm.csv", sttm_rel, dry_run=dry_run)
+    return 0
+
+
+def cmd_new_discovery(*, dry_run: bool) -> int:
+    root = pathlib.Path.cwd()
+    _warn_if_vision_pending(root)
+    _create_from_template(root, "discovery/interview-script.md", "docs/discovery/interview-script.md", dry_run=dry_run)
     return 0
 
 
@@ -242,27 +404,30 @@ def check_forbidden_connectors(root: pathlib.Path, errors: list[str], warnings: 
                     warnings.append(msg)
 
 
-def _data_dirs(root: pathlib.Path) -> list[pathlib.Path]:
-    return [d for d in (root / "docs/data", root / "extras/data") if d.is_dir()]
+def _data_dir(root: pathlib.Path) -> pathlib.Path | None:
+    d = root / "docs/data"
+    return d if d.is_dir() else None
 
 
 def check_sttm_csvs(root: pathlib.Path, errors: list[str]) -> None:
-    for data_dir in _data_dirs(root):
-        for csv_path in sorted(data_dir.rglob("*sttm*.csv")):
-            rel = csv_path.relative_to(root)
-            try:
-                with csv_path.open(newline="", encoding="utf-8") as fh:
-                    rows = list(csv.reader(fh, strict=True))
-            except csv.Error as exc:
-                errors.append(f"[sttm] {rel}: CSV inválido ({exc})")
-                continue
-            if not rows or rows[0] != EXPECTED_STTM_HEADER:
-                cols = len(rows[0]) if rows else 0
-                errors.append(f"[sttm] {rel}: cabeçalho divergente ({cols} colunas; esperado 12 colunas RFC 4180)")
-                continue
-            for idx, row in enumerate(rows[1:], 2):
-                if len(row) != 12:
-                    errors.append(f"[sttm] {rel}:{idx}: {len(row)} colunas (esperado 12)")
+    data_dir = _data_dir(root)
+    if data_dir is None:
+        return
+    for csv_path in sorted(data_dir.rglob("*sttm*.csv")):
+        rel = csv_path.relative_to(root)
+        try:
+            with csv_path.open(newline="", encoding="utf-8") as fh:
+                rows = list(csv.reader(fh, strict=True))
+        except csv.Error as exc:
+            errors.append(f"[sttm] {rel}: CSV inválido ({exc})")
+            continue
+        if not rows or rows[0] != EXPECTED_STTM_HEADER:
+            cols = len(rows[0]) if rows else 0
+            errors.append(f"[sttm] {rel}: cabeçalho divergente ({cols} colunas; esperado 12 colunas RFC 4180)")
+            continue
+        for idx, row in enumerate(rows[1:], 2):
+            if len(row) != 12:
+                errors.append(f"[sttm] {rel}:{idx}: {len(row)} colunas (esperado 12)")
 
 
 def _check_odcs_basic(text: str, rel: pathlib.Path, errors: list[str]) -> None:
@@ -277,7 +442,7 @@ def _check_odcs_basic(text: str, rel: pathlib.Path, errors: list[str]) -> None:
     in_team = False
     in_schema = False
     schema_quality_indent: int | None = None
-    for idx, line in enumerate(lines, 1):
+    for line in lines:
         indent = len(line) - len(line.lstrip())
         stripped = line.strip()
         if indent == 0:
@@ -299,11 +464,10 @@ def _check_odcs_basic(text: str, rel: pathlib.Path, errors: list[str]) -> None:
 
 
 def check_odcs_contracts(root: pathlib.Path, errors: list[str], infos: list[str], strict_odcs: bool) -> None:
-    contracts: list[pathlib.Path] = []
-    for data_dir in _data_dirs(root):
-        contracts.extend(data_dir.rglob("*data-contract*.yaml"))
-        contracts.extend(data_dir.rglob("*.odcs.yaml"))
-    contracts = sorted(set(contracts))
+    data_dir = _data_dir(root)
+    if data_dir is None:
+        return
+    contracts = sorted(set(list(data_dir.rglob("*data-contract*.yaml")) + list(data_dir.rglob("*.odcs.yaml"))))
     if not contracts:
         return
 
@@ -325,13 +489,35 @@ def check_odcs_contracts(root: pathlib.Path, errors: list[str], infos: list[str]
 
 def check_adr_index(root: pathlib.Path, errors: list[str]) -> None:
     adr_dir = root / "docs/adr"
+    if not adr_dir.is_dir():
+        return
+    adrs = [p for p in sorted(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")) if p.name != "0000-template.md"]
+    if not adrs:
+        return
     index_file = adr_dir / "README.md"
     if not index_file.is_file():
+        errors.append("[adr] docs/adr/README.md ausente, mas há ADRs na pasta")
         return
     index_text = index_file.read_text(encoding="utf-8")
-    for p in sorted(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")):
-        if p.name != "0000-template.md" and p.name not in index_text:
+    indexed_status: dict[str, str] = {}
+    for line in index_text.splitlines():
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)]
+        if len(cells) >= 5:
+            m_link = re.search(r"\(\./([^)#]+)\)", cells[2])
+            if m_link:
+                indexed_status[m_link.group(1)] = cells[3].strip("`").strip()
+    for p in adrs:
+        if p.name not in indexed_status and p.name not in index_text:
             errors.append(f"[adr] {p.relative_to(root)} não está listado em docs/adr/README.md")
+        elif p.name in indexed_status:
+            file_status = _read_doc_status(p)
+            idx_status = indexed_status[p.name]
+            if file_status != "sem status" and idx_status and file_status != idx_status:
+                errors.append(
+                    f"[adr:status] {p.relative_to(root)} está '{file_status}', mas docs/adr/README.md lista '{idx_status}'"
+                )
 
 
 def parse_skill_frontmatter(text: str) -> dict[str, str] | None:
@@ -376,7 +562,65 @@ def check_skills(root: pathlib.Path, errors: list[str]) -> None:
             errors.append(f"[skill] {rel}: name '{meta['name']}' difere da pasta '{skill_file.parent.name}'")
 
 
-def cmd_check(strict_prose: bool, strict_odcs: bool) -> int:
+def _count_adrs_by_status(root: pathlib.Path) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    adr_dir = root / "docs/adr"
+    if not adr_dir.is_dir():
+        return counts
+    for p in sorted(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")):
+        if p.name == "0000-template.md":
+            continue
+        status = _read_doc_status(p)
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+
+def cmd_status() -> int:
+    root = pathlib.Path.cwd()
+    stage_summary = ", ".join(f"{k}={_read_doc_status(root / p)}" for k, p in STAGE_DOCS.items())
+
+    adr_counts = _count_adrs_by_status(root)
+    adr_summary = ", ".join(f"{k}={v}" for k, v in sorted(adr_counts.items())) or "nenhum"
+
+    open_questions = 0
+    draft_specs = 0
+    specs_dir = root / "docs/specs"
+    if specs_dir.is_dir():
+        for spec in sorted(specs_dir.glob("*.md")):
+            if spec.name.startswith("_"):
+                continue
+            open_questions += len(OPEN_QUESTION_RE.findall(spec.read_text(encoding="utf-8")))
+            if _read_doc_status(spec).lower() == "rascunho":
+                draft_specs += 1
+
+    open_markers = 0
+    docs_dir = root / "docs"
+    if docs_dir.is_dir():
+        for doc in sorted(docs_dir.rglob("*.md")):
+            if doc.name == "0000-template.md":
+                continue
+            prose = "\n".join(iter_non_fenced_lines(doc.read_text(encoding="utf-8")))
+            prose = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), prose, flags=re.DOTALL)
+            open_markers += len(OPEN_MARKER_RE.findall(prose))
+
+    data_dir = _data_dir(root)
+    if data_dir is None:
+        data_summary = "inativo"
+    else:
+        n_contracts = len(set(list(data_dir.rglob("*data-contract*.yaml")) + list(data_dir.rglob("*.odcs.yaml"))))
+        n_sttms = len(list(data_dir.rglob("*sttm*.csv")))
+        data_summary = f"ativo ({n_contracts} contrato(s) ODCS, {n_sttms} STTM(s))"
+
+    print(f"Etapas: {stage_summary}")
+    print(f"ADRs: {adr_summary}")
+    print(f"Specs/DMNs em Rascunho: {draft_specs}")
+    print(f"Perguntas abertas (P-XX) em docs/specs/: {open_questions}")
+    print(f"Lacunas [ABERTO] em docs/: {open_markers}")
+    print(f"Dados (docs/data/): {data_summary}")
+    return 0
+
+
+def cmd_check(*, strict_prose: bool, strict_odcs: bool) -> int:
     root = pathlib.Path.cwd()
     errors: list[str] = []
     warnings: list[str] = []
@@ -403,27 +647,50 @@ def cmd_check(strict_prose: bool, strict_odcs: bool) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Automação e verificação do solo-spec-kit (stdlib pura).")
+    parser = argparse.ArgumentParser(description="Automação e verificação do solo-spec-kit v0.5 (stdlib pura).")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    for name, help_text in (
-        ("add-data", "Copia módulo opcional de Dados/BI (extras/data/) para docs/data/ e skill."),
-        ("add-discovery", "Copia roteiro de entrevista (extras/discovery/) para docs/discovery/."),
-        ("add-dmn", "Copia template DMN (extras/dmn/) para docs/specs/."),
-    ):
-        p = sub.add_parser(name, help=help_text)
-        p.add_argument("--dry-run", action="store_true", help="Mostra o que seria copiado sem alterar arquivos.")
+    p_new = sub.add_parser("new", help="Cria 1 artefato sob demanda (sem sobrescrever existentes).")
+    new_sub = p_new.add_subparsers(dest="artifact", required=True)
 
-    p_adr = sub.add_parser("new-adr", help="Cria novo ADR numerado e atualiza docs/adr/README.md.")
-    p_adr.add_argument("title")
+    p_vision = new_sub.add_parser("vision", help="Cria docs/01-VISION.md (Etapa 1).")
+    p_vision.add_argument("--dry-run", action="store_true")
 
-    p_spec = sub.add_parser("new-spec", help="Cria nova spec Just-in-Time.")
+    p_domain = new_sub.add_parser("domain", help="Cria docs/02-GLOSSARY.md e docs/04-ARCHITECTURE.md (exige Visão Aprovada).")
+    p_domain.add_argument("--dry-run", action="store_true")
+    p_domain.add_argument("--force", action="store_true", help="Ignora trava de etapa (ex.: protótipo/spike).")
+
+    p_roadmap = new_sub.add_parser("roadmap", help="Cria docs/03-ROADMAP.md (exige Glossário e Arquitetura Aprovados).")
+    p_roadmap.add_argument("--dry-run", action="store_true")
+    p_roadmap.add_argument("--force", action="store_true", help="Ignora trava de etapa (ex.: protótipo/spike).")
+
+    p_spec = new_sub.add_parser("spec", help="Cria nova spec Just-in-Time em docs/specs/<slug>.md.")
     p_spec.add_argument("name")
+    p_spec.add_argument("--dry-run", action="store_true")
 
-    p_dmn = sub.add_parser("new-dmn", help="Cria nova tabela de decisão (exige `add-dmn` antes).")
+    p_adr = new_sub.add_parser("adr", help="Cria ADR numerado em docs/adr/ (e README.md na 1ª vez).")
+    p_adr.add_argument("title")
+    p_adr.add_argument("--status", default="Proposed", choices=("Proposed", "Accepted", "Rejected"))
+    p_adr.add_argument("--motivador", default="", help="RNF ou requisito para o ADR e índice.")
+    p_adr.add_argument("--dry-run", action="store_true")
+
+    p_data = new_sub.add_parser("data", help="Cria docs/data/bus-matrix.md (módulo opcional de Dados/BI).")
+    p_data.add_argument("--dry-run", action="store_true")
+
+    p_contract = new_sub.add_parser("contract", help="Cria par neutro STTM + ODCS v3.2.0 em docs/data/.")
+    p_contract.add_argument("name")
+    p_contract.add_argument("--dry-run", action="store_true")
+
+    p_discovery = new_sub.add_parser("discovery", help="Cria docs/discovery/interview-script.md.")
+    p_discovery.add_argument("--dry-run", action="store_true")
+
+    p_dmn = new_sub.add_parser("dmn", help="Cria tabela de decisão DMN em docs/specs/<slug>-rules.md.")
     p_dmn.add_argument("name")
+    p_dmn.add_argument("--dry-run", action="store_true")
 
-    p_check = sub.add_parser("check", help="Valida links, âncoras, e/ou, STTM CSV, ODCS básico, ADRs e skills.")
+    sub.add_parser("status", help="Exibe resumo de etapas, ADRs, P-XX, [ABERTO] e contratos de dados.")
+
+    p_check = sub.add_parser("check", help="Valida links, âncoras, e/ou, STTM, ODCS básico, ADRs e skills existentes.")
     p_check.add_argument("--strict-prose", action="store_true", help="Falha também em avisos de 'e/ou' fora de specs/visão/glossário.")
     p_check.add_argument("--strict-odcs", action="store_true", help="Exige 'datacontract' CLI instalada no PATH.")
     return parser
@@ -431,16 +698,29 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    if args.cmd.startswith("add-"):
-        return cmd_add(args.cmd.removeprefix("add-"), dry_run=args.dry_run)
-    if args.cmd == "new-adr":
-        return cmd_new_adr(args.title)
-    if args.cmd == "new-spec":
-        return create_from_spec_template("_template-feature.md", args.name, "", ("[Nome da Feature]", "[Nome da fatia]"))
-    if args.cmd == "new-dmn":
-        return create_from_spec_template(
-            "_template-rules-dmn.md", args.name, "-rules", ("[Nome da Política]",), hint="Rode `just add-dmn` primeiro."
-        )
+    if args.cmd == "new":
+        art = args.artifact
+        if art == "vision":
+            return cmd_new_vision(dry_run=args.dry_run)
+        if art == "domain":
+            return cmd_new_domain(dry_run=args.dry_run, force=args.force)
+        if art == "roadmap":
+            return cmd_new_roadmap(dry_run=args.dry_run, force=args.force)
+        if art == "spec":
+            return cmd_new_spec(args.name, dry_run=args.dry_run)
+        if art == "adr":
+            return cmd_new_adr(args.title, status=args.status, motivador=args.motivador, dry_run=args.dry_run)
+        if art == "data":
+            return cmd_new_data(dry_run=args.dry_run)
+        if art == "contract":
+            return cmd_new_contract(args.name, dry_run=args.dry_run)
+        if art == "discovery":
+            return cmd_new_discovery(dry_run=args.dry_run)
+        if art == "dmn":
+            return cmd_new_dmn(args.name, dry_run=args.dry_run)
+        return 1
+    if args.cmd == "status":
+        return cmd_status()
     if args.cmd == "check":
         return cmd_check(strict_prose=args.strict_prose, strict_odcs=args.strict_odcs)
     return 1

@@ -6,7 +6,7 @@
 ## Checklist de Fechamento (Gate 6)
 
 - [ ] Testes automatizados cobrem os exemplos / regressão e passaram localmente.
-- [ ] `just check` passou sem erros (e `just test`, se houver suíte do kit).
+- [ ] `just check` passou sem erros (e `just kit-test`, se houver alteração em `scripts/solo_kit.py`).
 - [ ] Documentação impactada atualizada no mesmo PR:
   - [ ] `docs/02-GLOSSARY.md` (se surgiu ou mudou termo)
   - [ ] `docs/04-ARCHITECTURE.md` (se mudou fronteira, RNF, variáveis de ambiente ou Runbook mínimo)

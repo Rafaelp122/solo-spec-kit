@@ -14,7 +14,7 @@ Princípio: o **`AGENTS.md` é um índice de restrições curtas (50–80 linhas
 | Tipo de regra / informação | Onde colocar |
 | --- | --- |
 | Restrição binária sempre ativa (*"nunca X"*, *"confirme antes de Y"*) | [AGENTS.md](../../../../AGENTS.md) (máx. 5–8 linhas) |
-| Diagrama de módulos, fronteiras, RNFs e Runbook mínimo | [docs/04-ARCHITECTURE.md](../../../../docs/04-ARCHITECTURE.md) |
+| Diagrama de módulos, fronteiras, RNFs e Runbook mínimo | `docs/04-ARCHITECTURE.md` |
 | Porquê e *trade-off* de uma escolha cara | `docs/adr/NNNN-*.md` (apenas cite o ID no `AGENTS.md`) |
 | Regra de negócio de uma fatia ou tabela | `docs/specs/` ou `docs/data/` |
 | Padrões extensos de uma stack/framework específico | Nova skill em `.agents/skills/<stack>/` |
@@ -46,10 +46,10 @@ Princípio: o **`AGENTS.md` é um índice de restrições curtas (50–80 linhas
 - **Verificação:** rode `<lint>`, `<typecheck>`, `<testes>` (incluindo `--help` / smoke test) e `just check`.
 ```
 
-### Dados / ETL / BI (`extras/data/` ativo)
+### Dados / ETL / BI (`docs/data/` ativo via `just new data`)
 
 ```markdown
-- **Destino primeiro:** nenhuma coluna nova entra no pipeline sem constar no STTM e no contrato `ODCS v3.2.0`.
+- **Destino primeiro:** nenhuma coluna nova entra no pipeline sem constar em `docs/data/sttm-<slug>.csv` e em `docs/data/contracts/<slug>.odcs.yaml`.
 - **Contratos versionados:** renomear/remover coluna ou mudar grão/tipo exige bump de versão no contrato e confirmação explícita.
 - **Idempotência:** toda carga deve poder ser reexecutada sem duplicar linhas (grão declarado em `docs/data/bus-matrix.md`).
 - **Dados sensíveis:** proibido commitar CSV, dump ou amostra real com dados pessoais; testes usam dados sintéticos.

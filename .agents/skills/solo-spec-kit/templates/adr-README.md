@@ -9,7 +9,7 @@ Antes de criar um novo arquivo aqui, responda:
 > **Daqui a 90 dias, vou precisar lembrar por que escolhi esta opção e descartei as outras?**
 
 - **Não:** apenas implemente e siga adiante.
-- **Sim:** rode `just new-adr "Título"` (cria o arquivo a partir de [`0000-template.md`](./0000-template.md) e **já adiciona a linha no índice abaixo**).
+- **Sim:** rode `just new adr "Título"` (cria o arquivo a partir do template interno da skill e **já adiciona a linha no índice abaixo**).
 
 ## Ciclo de Status
 
@@ -17,8 +17,7 @@ Antes de criar um novo arquivo aqui, responda:
 
 ## Índice de Decisões
 
-<!-- Conecte cada ADR ao RNF ou requisito motivador em ../04-ARCHITECTURE.md ou ../01-VISION.md. -->
+<!-- Conecte cada ADR ao RNF ou requisito motivador em `docs/04-ARCHITECTURE.md` ou `docs/01-VISION.md`. -->
 
 | ID | Título | Status | Data | Motivador |
 | --- | --- | --- | --- | --- |
-| `0000` | [Template de ADR](./0000-template.md) | Template | — | — |
