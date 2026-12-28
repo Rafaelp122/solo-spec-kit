@@ -1,15 +1,17 @@
 # Roadmap — Story Map e Fatias Verticais
 
-<!-- Timebox: 30–45 min. Separe claramente o MVP (primeira entrega utilizável ponta a ponta) do estacionamento pós-v1. -->
+- **Status:** `Rascunho` <!-- Mude para `Aprovado` após revisão humana do Gate 3. -->
+
+<!-- Timebox: 30–45 min. Separe o MVP (primeira entrega utilizável ponta a ponta) do estacionamento pós-v1. -->
+<!-- Atenção: Spike técnico e criação de contratos/documentos NÃO são fatias verticais; separe-os como Spike (`spike.yml`) ou pré-requisito da fatia que entrega valor observável. -->
 
 ## Espinha Dorsal da Jornada (Backbone)
 
 <!-- Liste na ordem temporal as macroetapas que o usuário percorre do início ao fim. -->
 
-1. **Etapa 1:**
-2. **Etapa 2:**
-3. **Etapa 3:**
-4. **Etapa 4:**
+1. **Etapa 1:** `[ABERTO]`
+2. **Etapa 2:** `[ABERTO]`
+3. **Etapa 3:** `[ABERTO]`
 
 ## Linha de Corte do MVP
 
@@ -35,7 +37,6 @@
 
 | Ideia / Fatia | Etapa da Espinha | Por que ficou fora da v1 | Quando Revisitar |
 | --- | --- | --- | --- |
-| | | | |
 | | | | |
 
 <!-- Gate 3: ../checklists/quality-gates.md#gate-3--recorte-e-fatiamento -->

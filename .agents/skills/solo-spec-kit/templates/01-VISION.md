@@ -1,41 +1,41 @@
 # Visão do Projeto
 
+- **Status:** `Rascunho` <!-- Mude para `Aprovado` após revisão humana do Gate 1. -->
+
 <!-- Timebox: 30–60 min. Para protótipo/spike curto, preencha só até "Restrições Solo". -->
+<!-- Regra para IA: NÃO invente dores, métricas, baselines, públicos ou Non-Goals. Use `[ABERTO]` onde faltar confirmação humana e mantenha o foco no problema (não em stack/arquitetura). -->
 
 ## Problema e Contexto
 
-- **Dor atual:**
-- **Impacto se nada for feito:**
-- **Evidência / origem da ideia:**
+- **Dor atual:** `[ABERTO]`
+- **Impacto se nada for feito:** `[ABERTO]`
+- **Evidência / origem da ideia:** `[ABERTO]`
 
 ## Usuário / Público-Alvo
 
-- **Usuário principal:**
-- **Usuários secundários (se houver):**
+- **Usuário principal:** `[ABERTO]`
+- **Usuários secundários (se houver):** `[ABERTO]`
 
 ## Critérios de Sucesso Mensuráveis
 
-<!-- 1 a 3 métricas verificáveis com situação atual, meta e prazo. Evite adjetivos vagos. -->
+<!-- 1 a 3 métricas verificáveis com situação atual real (ou "não medido ainda"), meta e prazo. Evite adjetivos vagos. -->
 
 | Métrica | Situação Atual (Baseline) | Meta da v1 | Prazo / Como Medir |
 | --- | --- | --- | --- |
-| _Ex.: Pedidos com cupom inválido aprovados_ | _Ex.: 14 / mês_ | _Ex.: 0_ | _Ex.: 30 dias após deploy_ |
-| | | | |
+| `[ABERTO]` | `[ABERTO]` | `[ABERTO]` | `[ABERTO]` |
 
 ## Non-Goals (Fora da v1)
 
 <!-- Trate como contrato contra si mesmo: toda ideia boa fora do foco entra aqui, não na fatia atual. -->
 
-- [ ]
-- [ ]
-- [ ]
+- [ ] `[ABERTO]`
 
 ## Restrições Solo
 
-- **Orçamento mensal máximo (infra/APIs):**
-- **Tempo disponível por semana / manutenção tolerada:**
-- **Prazo-alvo da primeira entrega utilizável:**
-- **Restrições técnicas ou legais (ex.: LGPD, compatibilidade de runtime):**
+- **Orçamento mensal máximo (infra/APIs):** `[ABERTO]`
+- **Tempo disponível por semana / manutenção tolerada:** `[ABERTO]`
+- **Prazo-alvo da primeira entrega utilizável:** `[ABERTO]`
+- **Restrições técnicas ou legais (ex.: LGPD, compatibilidade de runtime):** `[ABERTO]`
 
 ---
 

@@ -1,0 +1,61 @@
+# Esqueleto neutro compatível com Open Data Contract Standard (ODCS v3.2.0).
+# Nota: a antiga datacontract-specification.com foi descontinuada em favor do ODCS v3.2.0.
+# Regras de coluna ficam dentro de schema[].properties[].quality[] (evite `column:` no nível da tabela).
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:<dominio>:<slug>
+name: <nome>
+version: 1.0.0
+status: draft # draft | active | deprecated | retired
+
+# Dono do dataset (objeto team + lista members conforme ODCS v3.2.0).
+team:
+  name: <projeto-ou-time>
+  description: Responsável pela geração, qualidade e evolução deste dataset.
+  members:
+    - username: <seu-usuario>
+      name: <Seu Nome>
+      role: Data Product Owner
+
+# Opcional: descomente e ajuste quando conectar a uma CLI de validação (`datacontract test`).
+# servers:
+#   - server: production
+#     type: postgres
+#     host: <host>
+#     database: <database>
+#     schema: <schema>
+
+# Esquema lógico/físico e regras de qualidade executáveis por coluna e tabela.
+schema:
+  - name: <slug>
+    physicalName: <schema>.<slug>
+    description: "<Descreva o grão: 1 linha representa...>"
+    properties:
+      - name: <chave_primaria>
+        logicalType: string
+        physicalType: varchar(64)
+        required: true
+        primaryKey: true
+        description: "<Definição da chave primária.>"
+        quality:
+          - type: library
+            metric: nullValues
+            mustBe: 0
+            description: Chave primária nunca pode conter nulos.
+    # Regras de tabela (ex.: SQL) ficam neste nível:
+    # quality:
+    #   - type: sql
+    #     query: SELECT COUNT(*) FROM <schema>.<slug> WHERE <condicao_invalida>
+    #     mustBe: 0
+    #     description: "<Regra invariante da tabela.>"
+
+# SLAs de atualização (latency/atraso máximo) e disponibilidade.
+slaProperties:
+  - property: latency
+    value: 1
+    unit: d
+    description: "<Atraso máximo tolerável para atualização dos dados.>"
+  - property: availability
+    value: 99.5
+    unit: "%"
+    description: "<Disponibilidade alvo do dataset para consumo analítico.>"

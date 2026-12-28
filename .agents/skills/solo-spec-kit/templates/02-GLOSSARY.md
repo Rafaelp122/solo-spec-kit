@@ -1,10 +1,12 @@
 # Glossário do Domínio (Linguagem Ubíqua)
 
+- **Status:** `Rascunho` <!-- Mude para `Aprovado` após revisão humana do Gate 2. -->
+
 <!-- Meta: 10–20 termos essenciais. Atualize no mesmo commit sempre que uma regra ou nome mudar. -->
+<!-- Regra para IA: NÃO invente termos não confirmados pelo usuário; marque dúvidas como `[ABERTO]`. -->
 
 | Termo | Contexto / Módulo | Definição Clara (1 frase) | Termos a Evitar (Sinônimos / Ambiguidades) |
 | --- | --- | --- | --- |
-| | | | |
 | | | | |
 | | | | |
 | | | | |
@@ -20,4 +22,4 @@
 
 - Use o **mesmo termo** em Issues, specs, tabelas, endpoints, testes e código.
 - Antes de encerrar uma fatia, revise se algum termo novo apareceu ou mudou de sentido.
-- *(Opcional)* Para alertas automáticos de termos na IDE, veja a referência na [Wiki (`Contextive`)](https://github.com/Rafaelp122/solo-spec-kit/wiki/Dominio-e-Fatiamento#contextive) ou o fluxo em [`PLAYBOOK.md`](../PLAYBOOK.md#fluxo-das-6-etapas).
+- *(Opcional)* Para alertas automáticos de termos na IDE, conheça o [Contextive](https://github.com/dev-cycles/contextive).

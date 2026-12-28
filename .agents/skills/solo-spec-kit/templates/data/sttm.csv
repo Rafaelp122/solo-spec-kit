@@ -1,0 +1,1 @@
+target_table,target_column,data_type,nullable,source_system,source_table,source_column,transformation_rule,default_if_null,example_in,example_out,owner_status

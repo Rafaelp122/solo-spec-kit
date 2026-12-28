@@ -1,6 +1,6 @@
 # Roteiro de Entrevista e Observação (45 min)
 
-<!-- Módulo opcional (clientes ou usuários externos). Referências de método em ../../PLAYBOOK.md. -->
+<!-- Módulo opcional (clientes ou usuários externos), criado via `just new discovery`. Referências em `PLAYBOOK.md`. -->
 
 ## Preparação (antes de entrar na conversa)
 
@@ -46,5 +46,5 @@
 ## Registro Rápido Pós-Conversa
 
 - **Dor comprovada (evidência concreta):**
-- **Regra ou exceção descoberta (levar para `02-GLOSSARY.md` ou `specs/`):**
+- **Regra ou exceção descoberta (levar para `docs/02-GLOSSARY.md` ou `docs/specs/`):**
 - **Pergunta que ainda ficou aberta:**

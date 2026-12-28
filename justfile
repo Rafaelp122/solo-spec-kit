@@ -1,33 +1,54 @@
 set positional-arguments := true
 
-# Ativa módulo opcional de Dados/BI (cópia aditiva de extras/data/).
-add-data *args:
-    python3 scripts/solo_kit.py add-data "$@"
+[private]
+default: help
 
-# Ativa roteiro opcional de entrevista e observação (extras/discovery/).
-add-discovery *args:
-    python3 scripts/solo_kit.py add-discovery "$@"
+# Exibe ajuda organizada por categoria (comandos, subcomandos e flags).
+[group('Ajuda')]
+@help:
+    printf '%s\n' \
+      'solo-spec-kit v0.5 — Ajuda por Categoria' \
+      '' \
+      'Etapas iniciais (1 por turno — revise e marque Aprovado entre elas):' \
+      '  just new vision [--dry-run]                       Cria docs/01-VISION.md (Rascunho)' \
+      '  just new domain [--dry-run] [--force]            Cria 02-GLOSSARY + 04-ARCHITECTURE (exige Visão Aprovada)' \
+      '  just new roadmap [--dry-run] [--force]           Cria docs/03-ROADMAP.md (exige Glossário e Arq. Aprovados)' \
+      '' \
+      'Sob demanda (por fatia, decisão ou entrevista):' \
+      '  just new spec "Nome" [--dry-run]                 Cria spec EARS + Gherkin + Delta em docs/specs/' \
+      '  just new adr "Título" [--status S] [--motivador M] [--dry-run]' \
+      '                                                   Cria ADR em docs/adr/ (e README.md na 1ª vez)' \
+      '  just new dmn "Política" [--dry-run]              Cria tabela de decisão DMN em docs/specs/' \
+      '  just new discovery [--dry-run]                   Cria roteiro de entrevista (45 min)' \
+      '' \
+      'Dados / BI (opcional):' \
+      '  just new data [--dry-run]                        Cria docs/data/bus-matrix.md' \
+      '  just new contract "Tabela" [--dry-run]           Cria par neutro STTM + ODCS v3.2.0' \
+      '' \
+      'Inspeção e verificação:' \
+      '  just status                                      Resume etapas, ADRs, P-XX, [ABERTO] e dados' \
+      '  just check [--strict-prose] [--strict-odcs]      Valida links, âncoras, e/ou, STTM, ODCS, ADRs e skills' \
+      '  just kit-test                                    Testa o utilitário solo_kit (não substitui testes do app)' \
+      '' \
+      'Sem just: troque "just <cmd>" por "python3 scripts/solo_kit.py <cmd>".' \
+      'Lista agrupada de receitas: just --list'
 
-# Ativa template opcional de tabela de decisão DMN (extras/dmn/).
-add-dmn *args:
-    python3 scripts/solo_kit.py add-dmn "$@"
+# Cria 1 artefato sob demanda: vision | domain | roadmap | spec | adr | data | contract | discovery | dmn
+[group('Criação')]
+new *args:
+    python3 scripts/solo_kit.py new "$@"
 
-# Cria novo ADR numerado e atualiza docs/adr/README.md.
-new-adr title:
-    python3 scripts/solo_kit.py new-adr "$1"
+# Resume status das etapas, ADRs, perguntas P-XX, lacunas [ABERTO] e contratos de dados.
+[group('Verificação')]
+status:
+    python3 scripts/solo_kit.py status
 
-# Cria nova spec Just-in-Time a partir de docs/specs/_template-feature.md.
-new-spec name:
-    python3 scripts/solo_kit.py new-spec "$1"
-
-# Cria nova tabela de decisão DMN (rode `just add-dmn` antes).
-new-dmn name:
-    python3 scripts/solo_kit.py new-dmn "$1"
-
-# Executa a suíte de testes unitários do solo_kit (stdlib pura).
-test:
-    python3 -m unittest discover -s tests -v
-
-# Valida links internos, âncoras, higiene textual, CSV STTM, ODCS básico, índice de ADRs e skills.
+# Valida links, âncoras, e/ou, STTM, ODCS básico, índice de ADRs e skills (apenas do que já existe).
+[group('Verificação')]
 check *args:
     python3 scripts/solo_kit.py check "$@"
+
+# Executa a suíte unitária do utilitário solo_kit (stdlib pura; não substitui testes do app).
+[group('Verificação')]
+kit-test:
+    python3 -m unittest scripts/test_solo_kit.py -v
