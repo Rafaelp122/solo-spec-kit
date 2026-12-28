@@ -193,7 +193,7 @@ def cmd_new_vision(*, dry_run: bool) -> int:
     root = pathlib.Path.cwd()
     created = _create_from_template(root, "01-VISION.md", STAGE_DOCS["vision"], dry_run=dry_run)
     if created and not dry_run:
-        print("Próximo passo: entreviste o usuário, substitua `[ABERTO]` e só avance após Status `Aprovado`.")
+        print("Próximo passo: entreviste o usuário, substitua [ABERTO] e só avance após mudar Status para `Aprovado`.")
     return 0
 
 
@@ -499,25 +499,25 @@ def check_adr_index(root: pathlib.Path, errors: list[str]) -> None:
         errors.append("[adr] docs/adr/README.md ausente, mas há ADRs na pasta")
         return
     index_text = index_file.read_text(encoding="utf-8")
-    indexed_status: dict[str, str] = {}
-    for line in index_text.splitlines():
-        if not line.lstrip().startswith("|"):
-            continue
-        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)]
-        if len(cells) >= 5:
-            m_link = re.search(r"\(\./([^)#]+)\)", cells[2])
-            if m_link:
-                indexed_status[m_link.group(1)] = cells[3].strip("`").strip()
+    idx_lines = index_text.splitlines()
     for p in adrs:
-        if p.name not in indexed_status and p.name not in index_text:
+        if p.name not in index_text:
             errors.append(f"[adr] {p.relative_to(root)} não está listado em docs/adr/README.md")
-        elif p.name in indexed_status:
-            file_status = _read_doc_status(p)
-            idx_status = indexed_status[p.name]
-            if file_status != "sem status" and idx_status and file_status != idx_status:
-                errors.append(
-                    f"[adr:status] {p.relative_to(root)} está '{file_status}', mas docs/adr/README.md lista '{idx_status}'"
-                )
+            continue
+        file_status = _read_doc_status(p)
+        if file_status == "sem status":
+            continue
+        for line in idx_lines:
+            if p.name in line and line.lstrip().startswith("|"):
+                cols = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+                if len(cols) >= 3:
+                    idx_status = cols[2].strip("`").strip()
+                    if idx_status and idx_status != file_status:
+                        errors.append(
+                            f"[adr:status] {p.relative_to(root).as_posix()}: Status '{file_status}' "
+                            f"diverge de docs/adr/README.md ('{idx_status}')"
+                        )
+                break
 
 
 def parse_skill_frontmatter(text: str) -> dict[str, str] | None:
@@ -583,15 +583,15 @@ def cmd_status() -> int:
     adr_summary = ", ".join(f"{k}={v}" for k, v in sorted(adr_counts.items())) or "nenhum"
 
     open_questions = 0
-    draft_specs = 0
+    pending_specs = 0
     specs_dir = root / "docs/specs"
     if specs_dir.is_dir():
         for spec in sorted(specs_dir.glob("*.md")):
             if spec.name.startswith("_"):
                 continue
             open_questions += len(OPEN_QUESTION_RE.findall(spec.read_text(encoding="utf-8")))
-            if _read_doc_status(spec).lower() == "rascunho":
-                draft_specs += 1
+            if _read_doc_status(spec).lower() != "aprovado":
+                pending_specs += 1
 
     open_markers = 0
     docs_dir = root / "docs"
@@ -613,7 +613,7 @@ def cmd_status() -> int:
 
     print(f"Etapas: {stage_summary}")
     print(f"ADRs: {adr_summary}")
-    print(f"Specs/DMNs em Rascunho: {draft_specs}")
+    print(f"Specs em Rascunho/pendentes em docs/specs/: {pending_specs}")
     print(f"Perguntas abertas (P-XX) em docs/specs/: {open_questions}")
     print(f"Lacunas [ABERTO] em docs/: {open_markers}")
     print(f"Dados (docs/data/): {data_summary}")

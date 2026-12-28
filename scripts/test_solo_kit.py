@@ -191,10 +191,10 @@ class TestSoloKit(unittest.TestCase):
         for p in (bus, contract, sttm):
             self.assertNotIn("fct_pedidos", p.read_text(encoding="utf-8").lower())
 
-        # Nomes com ': ' precisam sair entre aspas para manter YAML válido
+        # Nome com ': ' deve ser serializado entre aspas para manter YAML válido
         self.assertEqual(run_cli(["new", "contract", "Vendas: 2026"], self.work).returncode, 0)
-        quoted = (self.work / "docs/data/contracts/vendas-2026.odcs.yaml").read_text(encoding="utf-8")
-        self.assertIn('name: "Vendas: 2026"', quoted)
+        colon_contract = (self.work / "docs/data/contracts/vendas-2026.odcs.yaml").read_text(encoding="utf-8")
+        self.assertIn('name: "Vendas: 2026"', colon_contract)
 
         chk = run_cli(["check"], self.work)
         self.assertEqual(chk.returncode, 0, msg=chk.stdout + chk.stderr)
@@ -306,21 +306,25 @@ class TestSoloKit(unittest.TestCase):
         self.assertIn("docs/adr/README.md ausente", proc.stderr)
         self.assertIn("difere da pasta", proc.stderr)
 
-    def test_check_adr_status_drift(self) -> None:
+    def test_check_adr_status_drift_with_escaped_pipe_in_title(self) -> None:
         self.assertEqual(run_cli(["new", "adr", "Banco | Cache"], self.work).returncode, 0)
-        adr_file = next((self.work / "docs/adr").glob("0001-*.md"))
-        adr_file.write_text(adr_file.read_text(encoding="utf-8").replace("`Proposed`", "`Accepted`", 1), encoding="utf-8")
+        adr = self.work / "docs/adr/0001-banco-cache.md"
+        adr.write_text(adr.read_text(encoding="utf-8").replace("`Proposed`", "`Accepted`", 1), encoding="utf-8")
         proc = run_cli(["check"], self.work)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("[adr:status]", proc.stderr)
         self.assertIn("Accepted", proc.stderr)
         self.assertIn("Proposed", proc.stderr)
 
+        idx = self.work / "docs/adr/README.md"
+        idx.write_text(idx.read_text(encoding="utf-8").replace("| `Proposed` |", "| `Accepted` |", 1), encoding="utf-8")
+        self.assertEqual(run_cli(["check"], self.work).returncode, 0)
+
     def test_status_counts_open_questions_and_aberto_markers(self) -> None:
         self.assertEqual(run_cli(["new", "vision"], self.work).returncode, 0)
         vision = self.work / "docs/01-VISION.md"
         vision.write_text(
-            vision.read_text(encoding="utf-8") + "\n- Extra: `[ABERTO — validar com cliente]`\n",
+            vision.read_text(encoding="utf-8") + "\n- **Extra:** `[ABERTO — confirmar com usuário]`\n",
             encoding="utf-8",
         )
         self.assertEqual(run_cli(["new", "spec", "Demo"], self.work).returncode, 0)
@@ -332,15 +336,20 @@ class TestSoloKit(unittest.TestCase):
         self.assertEqual(st.returncode, 0, st.stderr)
         self.assertIn("vision=Rascunho", st.stdout)
         self.assertIn("Proposed=1", st.stdout)
-        self.assertIn("Specs/DMNs em Rascunho: 1", st.stdout)
+        self.assertIn("Specs em Rascunho/pendentes em docs/specs/: 1", st.stdout)
         self.assertIn("Perguntas abertas (P-XX) em docs/specs/: 1", st.stdout)
         self.assertIn("ativo (1 contrato(s) ODCS, 1 STTM(s))", st.stdout)
         m = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st.stdout)
         self.assertIsNotNone(m)
-        self.assertGreater(int(m.group(1)), 1)
-        # Garante que [ABERTO — ...] foi somado além do [ABERTO] puro
-        vision_only = len(re.findall(r"\[ABERTO\b[^\]]*\]", vision.read_text(encoding="utf-8"), flags=re.IGNORECASE))
-        self.assertGreaterEqual(int(m.group(1)), vision_only)
+        self.assertGreaterEqual(int(m.group(1)), 2)
+
+        # Verifica contagem exata de [ABERTO] + [ABERTO — ...]
+        only_dir = self.work / "docs/specs/demo.md"
+        before_n = int(m.group(1))
+        only_dir.write_text(only_dir.read_text(encoding="utf-8") + "\n- `[ABERTO — detalhe]`\n", encoding="utf-8")
+        st2 = run_cli(["status"], self.work)
+        m2 = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st2.stdout)
+        self.assertEqual(int(m2.group(1)), before_n + 1)
 
     def test_referencias_untouched(self) -> None:
         ref_file = self.work / "referencias/nota.txt"
