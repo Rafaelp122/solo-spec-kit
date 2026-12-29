@@ -27,9 +27,11 @@ default: help
       '' \
       'Inspeção e verificação:' \
       '  just status                                      Resume etapas, ADRs, P-XX, [ABERTO] e dados' \
-      '  just check [--strict-prose] [--strict-odcs]      Valida links, âncoras, e/ou, STTM, ODCS, ADRs e skills' \
+      '  just check [--strict-prose] [--strict-odcs] [--strict-open]' \
+      '                                                   Valida links, âncoras, e/ou, STTM, ODCS, ADRs e skills' \
       '  just kit-test                                    Testa o utilitário solo_kit (não substitui testes do app)' \
       '' \
+      'Nota: domain/roadmap travam (exit 2) sem etapa anterior Aprovada; demais `just new` só avisam.' \
       'Sem just: troque "just <cmd>" por "python3 scripts/solo_kit.py <cmd>".' \
       'Lista agrupada de receitas: just --list'
 

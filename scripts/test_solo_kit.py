@@ -29,8 +29,10 @@ def copy_template(dst: pathlib.Path) -> None:
     shutil.copytree(
         REPO_ROOT,
         dst,
-        ignore=shutil.ignore_patterns(".git", "referencias", "__pycache__", ".venv", ".pytest_cache"),
+        ignore=shutil.ignore_patterns(".git", "referencias", "__pycache__", ".venv", ".pytest_cache", "docs"),
     )
+    (dst / "README.md").write_text("# Projeto de Teste\n\nVer [AGENTS.md](./AGENTS.md).\n", encoding="utf-8")
+    (dst / "AGENTS.md").write_text("# AGENTS\n\n- **Nome:** `[ABERTO]`\n", encoding="utf-8")
 
 
 def approve(path: pathlib.Path) -> None:
@@ -110,13 +112,16 @@ class TestSoloKit(unittest.TestCase):
         self.assertTrue((self.work / "docs/02-GLOSSARY.md").is_file())
         self.assertTrue((self.work / "docs/04-ARCHITECTURE.md").is_file())
 
-        # Roadmap exige glossário e arquitetura aprovados
+        # Roadmap exige visão, glossário e arquitetura aprovados (mesmo após domain --force)
         b3 = run_cli(["new", "roadmap"], self.work)
         self.assertEqual(b3.returncode, 2, msg=b3.stdout + b3.stderr)
         approve(self.work / "docs/02-GLOSSARY.md")
         b4 = run_cli(["new", "roadmap"], self.work)
         self.assertEqual(b4.returncode, 2, msg=b4.stdout + b4.stderr)
         approve(self.work / "docs/04-ARCHITECTURE.md")
+        b5 = run_cli(["new", "roadmap"], self.work)
+        self.assertEqual(b5.returncode, 2, msg=b5.stdout + b5.stderr)
+        self.assertIn("docs/01-VISION.md", b5.stderr)
         approve(self.work / "docs/01-VISION.md")
 
         ok = run_cli(["new", "roadmap"], self.work)
@@ -295,6 +300,57 @@ class TestSoloKit(unittest.TestCase):
         self.assertNotEqual(strict.returncode, 0)
         self.assertIn("--strict-odcs", strict.stderr)
 
+    def test_check_sttm_odcs_parity(self) -> None:
+        self.assertEqual(run_cli(["new", "contract", "fato_paridade"], self.work).returncode, 0)
+        sttm = self.work / "docs/data/sttm-fato-paridade.csv"
+        odcs = self.work / "docs/data/contracts/fato-paridade.odcs.yaml"
+        odcs.write_text(
+            "apiVersion: v3.2.0\n"
+            "kind: DataContract\n"
+            "team:\n"
+            "  name: demo\n"
+            "  members:\n"
+            "    - username: dev\n"
+            "schema:\n"
+            "  - name: fato_paridade\n"
+            "    properties:\n"
+            "      - name: id\n"
+            "        logicalType: string\n"
+            "        quality:\n"
+            "          - name: not_null_id\n"
+            "            type: library\n"
+            "      - logicalType: number\n"
+            "        name: valor\n"
+            "        description: teste\n",
+            encoding="utf-8",
+        )
+        header = sttm.read_text(encoding="utf-8").splitlines()[0]
+        # Esqueleto header-only passa sem falso positivo
+        self.assertEqual(run_cli(["check"], self.work).returncode, 0)
+
+        # Divergência de colunas deve falhar com [parity]
+        sttm.write_text(
+            header + "\n"
+            "fato_paridade,id,varchar(32),false,src,t,id,copy,N/A,a,a,draft\n"
+            "fato_paridade,extra,varchar(16),true,src,t,extra,copy,NULL,x,x,draft\n",
+            encoding="utf-8",
+        )
+        bad = run_cli(["check"], self.work)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("[parity]", bad.stderr)
+        self.assertIn("extra", bad.stderr)
+        self.assertIn("valor", bad.stderr)
+
+        # Alinhado (ignorando quality[].name='not_null_id') deve passar
+        sttm.write_text(
+            header + "\n"
+            "fato_paridade,id,varchar(32),false,src,t,id,copy,N/A,a,a,draft\n"
+            'fato_paridade,valor,"DECIMAL(18,2)",true,src,t,valor,copy,NULL,10,10,draft\n',
+            encoding="utf-8",
+        )
+        ok = run_cli(["check"], self.work)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+
     def test_check_orphan_adr_and_bad_skill_frontmatter(self) -> None:
         adr_dir = self.work / "docs/adr"
         adr_dir.mkdir(parents=True, exist_ok=True)
@@ -339,7 +395,7 @@ class TestSoloKit(unittest.TestCase):
         self.assertIn("Specs em Rascunho/pendentes em docs/specs/: 1", st.stdout)
         self.assertIn("Perguntas abertas (P-XX) em docs/specs/: 1", st.stdout)
         self.assertIn("ativo (1 contrato(s) ODCS, 1 STTM(s))", st.stdout)
-        m = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st.stdout)
+        m = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st.stdout)
         self.assertIsNotNone(m)
         self.assertGreaterEqual(int(m.group(1)), 2)
 
@@ -348,8 +404,48 @@ class TestSoloKit(unittest.TestCase):
         before_n = int(m.group(1))
         only_dir.write_text(only_dir.read_text(encoding="utf-8") + "\n- `[ABERTO — detalhe]`\n", encoding="utf-8")
         st2 = run_cli(["status"], self.work)
-        m2 = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st2.stdout)
+        m2 = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st2.stdout)
         self.assertEqual(int(m2.group(1)), before_n + 1)
+
+    def test_check_strict_open_and_ignores_underscore_templates(self) -> None:
+        (self.work / "AGENTS.md").write_text("# AGENTS\n\n- **Nome:** `[ABERTO]`\n", encoding="utf-8")
+        tpl = self.work / "docs/specs/_template-feature.md"
+        tpl.parent.mkdir(parents=True, exist_ok=True)
+        tpl.write_text("# Template\n\n- **Campo:** `[ABERTO]`\n", encoding="utf-8")
+
+        st_before = run_cli(["status"], self.work)
+        m_before = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st_before.stdout)
+        self.assertIsNotNone(m_before)
+
+        self.assertEqual(run_cli(["check"], self.work).returncode, 0)
+        strict_run = run_cli(["check", "--strict-open"], self.work)
+        self.assertNotEqual(strict_run.returncode, 0)
+        self.assertIn("[aberto]", strict_run.stderr)
+        self.assertNotIn("_template-feature.md", strict_run.stderr)
+
+        self.assertEqual(run_cli(["new", "vision"], self.work).returncode, 0)
+        strict_stage = run_cli(["check", "--strict-open"], self.work)
+        self.assertNotEqual(strict_stage.returncode, 0)
+        self.assertIn("[status] docs/01-VISION.md", strict_stage.stderr)
+
+        # Arquivo com prefixo _ não deve inflar o contador após criação de vision
+        self.assertEqual(run_cli(["status"], self.work).returncode, 0)
+        tpl_copy = self.work / "docs/specs/_outro.md"
+        tpl_copy.write_text("- `[ABERTO]`\n", encoding="utf-8")
+        st_after_a = run_cli(["status"], self.work)
+        tpl_copy.unlink()
+        st_after_b = run_cli(["status"], self.work)
+        self.assertEqual(st_after_a.stdout, st_after_b.stdout)
+
+    def test_strict_prose_covers_roadmap_architecture_and_bus_matrix(self) -> None:
+        for rel in ("docs/03-ROADMAP.md", "docs/04-ARCHITECTURE.md", "docs/data/bus-matrix.md"):
+            target = self.work / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("# Doc\n\nAceita X e/ou Y.\n", encoding="utf-8")
+            proc = run_cli(["check"], self.work)
+            self.assertNotEqual(proc.returncode, 0, f"esperava falha em {rel}")
+            self.assertIn(rel, proc.stderr)
+            target.unlink()
 
     def test_referencias_untouched(self) -> None:
         ref_file = self.work / "referencias/nota.txt"
