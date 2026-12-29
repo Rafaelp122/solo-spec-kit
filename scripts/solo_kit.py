@@ -493,6 +493,101 @@ def check_odcs_contracts(root: pathlib.Path, errors: list[str], infos: list[str]
                 errors.append(f"[odcs:lint] {rel}: {(proc.stdout + proc.stderr).strip()}")
 
 
+def _extract_odcs_property_names(text: str) -> list[str]:
+    """Extrai schema[].properties[].name em stdlib pura (ignora quality[] e placeholders <...>)."""
+    cols: list[str] = []
+    in_schema = False
+    props_indent: int | None = None
+    item_indent: int | None = None
+    in_nested_block = False
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        stripped = raw.strip()
+        if indent == 0:
+            in_schema = stripped.startswith("schema:")
+            props_indent = None
+            item_indent = None
+            in_nested_block = False
+            continue
+        if not in_schema:
+            continue
+        if props_indent is not None and indent <= props_indent:
+            props_indent = None
+            item_indent = None
+            in_nested_block = False
+        if props_indent is None:
+            if re.match(r"^properties\s*:", stripped):
+                props_indent = indent
+            continue
+        if item_indent is None and stripped.startswith("- "):
+            item_indent = indent
+        if item_indent is None:
+            continue
+        if indent == item_indent and stripped.startswith("- "):
+            in_nested_block = False
+            m = re.match(r"^-\s+name\s*:\s*['\"]?([^'\"#\s]+)['\"]?", stripped)
+            if m and not m.group(1).startswith("<"):
+                cols.append(m.group(1))
+        elif indent == item_indent + 2:
+            if re.match(r"^name\s*:", stripped) and not in_nested_block:
+                m = re.match(r"^name\s*:\s*['\"]?([^'\"#\s]+)['\"]?", stripped)
+                if m and not m.group(1).startswith("<"):
+                    cols.append(m.group(1))
+            elif stripped.endswith(":"):
+                in_nested_block = True
+            else:
+                in_nested_block = False
+    return cols
+
+
+def check_sttm_odcs_parity(root: pathlib.Path, errors: list[str]) -> None:
+    data_dir = _data_dir(root)
+    if data_dir is None:
+        return
+    contracts_dir = data_dir / "contracts"
+    if not contracts_dir.is_dir():
+        return
+    for odcs_path in sorted(contracts_dir.glob("*.odcs.yaml")):
+        slug = odcs_path.name.removesuffix(".odcs.yaml")
+        sttm_path = data_dir / f"sttm-{slug}.csv"
+        if not sttm_path.is_file():
+            continue
+        try:
+            with sttm_path.open(newline="", encoding="utf-8") as fh:
+                rows = list(csv.reader(fh, strict=True))
+        except csv.Error:
+            continue
+        if len(rows) <= 1 or rows[0] != EXPECTED_STTM_HEADER:
+            continue
+        sttm_cols = [
+            row[1].strip()
+            for row in rows[1:]
+            if len(row) == 12 and row[1].strip() and not row[1].strip().startswith("<")
+        ]
+        odcs_cols = _extract_odcs_property_names(odcs_path.read_text(encoding="utf-8"))
+        if not sttm_cols or not odcs_cols:
+            continue
+        sttm_rel = sttm_path.relative_to(root).as_posix()
+        odcs_rel = odcs_path.relative_to(root).as_posix()
+        only_sttm = sorted(set(sttm_cols) - set(odcs_cols))
+        only_odcs = sorted(set(odcs_cols) - set(sttm_cols))
+        if len(sttm_cols) != len(set(sttm_cols)):
+            dups = sorted({c for c in sttm_cols if sttm_cols.count(c) > 1})
+            errors.append(f"[parity] {sttm_rel}: target_column duplicada ({', '.join(dups)})")
+        if len(odcs_cols) != len(set(odcs_cols)):
+            dups = sorted({c for c in odcs_cols if odcs_cols.count(c) > 1})
+            errors.append(f"[parity] {odcs_rel}: propriedade duplicada em schema[].properties ({', '.join(dups)})")
+        if only_sttm or only_odcs:
+            parts: list[str] = []
+            if only_sttm:
+                parts.append(f"só no STTM: {', '.join(only_sttm)}")
+            if only_odcs:
+                parts.append(f"só no ODCS: {', '.join(only_odcs)}")
+            errors.append(f"[parity] {sttm_rel} <-> {odcs_rel}: colunas divergentes ({'; '.join(parts)})")
+
+
 def check_adr_index(root: pathlib.Path, errors: list[str]) -> None:
     adr_dir = root / "docs/adr"
     if not adr_dir.is_dir():
@@ -673,6 +768,7 @@ def cmd_check(*, strict_prose: bool, strict_odcs: bool, strict_open: bool = Fals
     check_forbidden_connectors(root, errors, warnings, strict_prose=strict_prose)
     check_sttm_csvs(root, errors)
     check_odcs_contracts(root, errors, infos, strict_odcs=strict_odcs)
+    check_sttm_odcs_parity(root, errors)
     check_adr_index(root, errors)
     check_skills(root, errors)
     if strict_open:

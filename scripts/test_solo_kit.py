@@ -300,6 +300,57 @@ class TestSoloKit(unittest.TestCase):
         self.assertNotEqual(strict.returncode, 0)
         self.assertIn("--strict-odcs", strict.stderr)
 
+    def test_check_sttm_odcs_parity(self) -> None:
+        self.assertEqual(run_cli(["new", "contract", "fato_paridade"], self.work).returncode, 0)
+        sttm = self.work / "docs/data/sttm-fato-paridade.csv"
+        odcs = self.work / "docs/data/contracts/fato-paridade.odcs.yaml"
+        odcs.write_text(
+            "apiVersion: v3.2.0\n"
+            "kind: DataContract\n"
+            "team:\n"
+            "  name: demo\n"
+            "  members:\n"
+            "    - username: dev\n"
+            "schema:\n"
+            "  - name: fato_paridade\n"
+            "    properties:\n"
+            "      - name: id\n"
+            "        logicalType: string\n"
+            "        quality:\n"
+            "          - name: not_null_id\n"
+            "            type: library\n"
+            "      - logicalType: number\n"
+            "        name: valor\n"
+            "        description: teste\n",
+            encoding="utf-8",
+        )
+        header = sttm.read_text(encoding="utf-8").splitlines()[0]
+        # Esqueleto header-only passa sem falso positivo
+        self.assertEqual(run_cli(["check"], self.work).returncode, 0)
+
+        # Divergência de colunas deve falhar com [parity]
+        sttm.write_text(
+            header + "\n"
+            "fato_paridade,id,varchar(32),false,src,t,id,copy,N/A,a,a,draft\n"
+            "fato_paridade,extra,varchar(16),true,src,t,extra,copy,NULL,x,x,draft\n",
+            encoding="utf-8",
+        )
+        bad = run_cli(["check"], self.work)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("[parity]", bad.stderr)
+        self.assertIn("extra", bad.stderr)
+        self.assertIn("valor", bad.stderr)
+
+        # Alinhado (ignorando quality[].name='not_null_id') deve passar
+        sttm.write_text(
+            header + "\n"
+            "fato_paridade,id,varchar(32),false,src,t,id,copy,N/A,a,a,draft\n"
+            'fato_paridade,valor,"DECIMAL(18,2)",true,src,t,valor,copy,NULL,10,10,draft\n',
+            encoding="utf-8",
+        )
+        ok = run_cli(["check"], self.work)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+
     def test_check_orphan_adr_and_bad_skill_frontmatter(self) -> None:
         adr_dir = self.work / "docs/adr"
         adr_dir.mkdir(parents=True, exist_ok=True)
