@@ -21,7 +21,7 @@ Skill única para operar o fluxo **uma etapa por vez**. Antes de agir, leia **ap
 
 ## Regras rápidas sempre válidas
 
-- **Uma etapa por turno (*hard stop*):** nunca encadeie múltiplos `just new` no mesmo turno nem avance sem `- **Status:** \`Aprovado\``.
+- **Uma etapa por turno (*hard stop*):** nunca encadeie múltiplos `just new` no mesmo turno nem avance `domain`/`roadmap` sem `- **Status:** \`Aprovado\`` nas etapas anteriores (comandos sob demanda como `spec`/`adr`/`data`/`contract` apenas avisam se a Visão estiver pendente, para não travar *spikes*).
 - **Zero invenção:** nunca invente dores, métricas, baselines, públicos, *Non-Goals* ou termos; marque lacunas como `[ABERTO]`.
 - Use `just` (ou `just help` para categorias; sem `just`, `python3 scripts/solo_kit.py <cmd>`).
 - Guia binário dos Gates 1–6, EARS, escrita e INVEST em [checklists/quality-gates.md](../../../checklists/quality-gates.md); calibração e *Brownfield* em [PLAYBOOK.md](../../../PLAYBOOK.md).

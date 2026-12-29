@@ -8,7 +8,7 @@
 
 ### Gate 1 — Enquadramento
 - [ ] Problema, usuário-alvo e 1–3 critérios de sucesso mensuráveis estão em `docs/01-VISION.md` (sem detalhes prematuros de solução/stack).
-- [ ] Há lista explícita de **Non-Goals**, restrições reais (custo, tempo/semana, prazo) e zero `[ABERTO]` bloqueante; `- **Status:** \`Aprovado\``. *(Validar com cliente, se houver.)*
+- [ ] Há lista explícita de **Non-Goals**, restrições reais (custo, tempo/semana, prazo) e zero `[ABERTO]` bloqueante (`just check --strict-open`); `- **Status:** \`Aprovado\``. *(Validar com cliente, se houver.)*
 
 ### Gate 2 — Descoberta de Domínio
 - [ ] Termos centrais e colisões semânticas registrados em `docs/02-GLOSSARY.md` (`Status: Aprovado`).
@@ -30,7 +30,7 @@
 ### Gate 6 — Verificação e Docs Vivas
 - [ ] Os exemplos da Etapa 4 (ou teste de regressão em bugs) viraram testes automatizados verdes. *(Homologar com cliente, se houver.)*
 - [ ] `docs/02-GLOSSARY.md`, `docs/04-ARCHITECTURE.md` (incluindo Runbook mínimo, se afetado) e ADRs foram atualizados no mesmo commit da mudança.
-- [ ] `just check` passou sem erros.
+- [ ] `just check --strict-open` passou sem erros (ou `just check`, se houver pendência não bloqueante documentada).
 
 ---
 
@@ -49,7 +49,7 @@
 
 - **Evite termos vagos (substitua por número ou condição):** _rápido, intuitivo, adequado, fácil, simples, robusto, escalável, otimizado, conforme apropriado, vários_.
 - **Uma obrigação por linha:** quebre regras compostas em frases atômicas.
-- **Sem `e/ou`:** divida em duas regras separadas (`just check` falha em `docs/specs/`, `docs/01-VISION.md` e `docs/02-GLOSSARY.md` e avisa nos demais arquivos).
+- **Sem `e/ou`:** divida em duas regras separadas (`just check` falha em `docs/01-VISION.md`, `docs/02-GLOSSARY.md`, `docs/03-ROADMAP.md`, `docs/04-ARCHITECTURE.md`, `docs/data/bus-matrix.md` e `docs/specs/`, e avisa nos demais arquivos).
 - **Sem pronomes indefinidos** (_isso, ele, aquilo_): nomeie o sujeito.
 - Separe obrigação de justificativa (o porquê vai em comentário ou ADR).
 

@@ -110,13 +110,16 @@ class TestSoloKit(unittest.TestCase):
         self.assertTrue((self.work / "docs/02-GLOSSARY.md").is_file())
         self.assertTrue((self.work / "docs/04-ARCHITECTURE.md").is_file())
 
-        # Roadmap exige glossário e arquitetura aprovados
+        # Roadmap exige visão, glossário e arquitetura aprovados (mesmo após domain --force)
         b3 = run_cli(["new", "roadmap"], self.work)
         self.assertEqual(b3.returncode, 2, msg=b3.stdout + b3.stderr)
         approve(self.work / "docs/02-GLOSSARY.md")
         b4 = run_cli(["new", "roadmap"], self.work)
         self.assertEqual(b4.returncode, 2, msg=b4.stdout + b4.stderr)
         approve(self.work / "docs/04-ARCHITECTURE.md")
+        b5 = run_cli(["new", "roadmap"], self.work)
+        self.assertEqual(b5.returncode, 2, msg=b5.stdout + b5.stderr)
+        self.assertIn("docs/01-VISION.md", b5.stderr)
         approve(self.work / "docs/01-VISION.md")
 
         ok = run_cli(["new", "roadmap"], self.work)
@@ -339,7 +342,7 @@ class TestSoloKit(unittest.TestCase):
         self.assertIn("Specs em Rascunho/pendentes em docs/specs/: 1", st.stdout)
         self.assertIn("Perguntas abertas (P-XX) em docs/specs/: 1", st.stdout)
         self.assertIn("ativo (1 contrato(s) ODCS, 1 STTM(s))", st.stdout)
-        m = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st.stdout)
+        m = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st.stdout)
         self.assertIsNotNone(m)
         self.assertGreaterEqual(int(m.group(1)), 2)
 
@@ -348,8 +351,47 @@ class TestSoloKit(unittest.TestCase):
         before_n = int(m.group(1))
         only_dir.write_text(only_dir.read_text(encoding="utf-8") + "\n- `[ABERTO — detalhe]`\n", encoding="utf-8")
         st2 = run_cli(["status"], self.work)
-        m2 = re.search(r"Lacunas \[ABERTO\] em docs/: (\d+)", st2.stdout)
+        m2 = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st2.stdout)
         self.assertEqual(int(m2.group(1)), before_n + 1)
+
+    def test_check_strict_open_and_ignores_underscore_templates(self) -> None:
+        tpl = self.work / "docs/specs/_template-feature.md"
+        tpl.parent.mkdir(parents=True, exist_ok=True)
+        tpl.write_text("# Template\n\n- **Campo:** `[ABERTO]`\n", encoding="utf-8")
+
+        st_before = run_cli(["status"], self.work)
+        m_before = re.search(r"Lacunas \[ABERTO\] \(docs/ e AGENTS\.md\): (\d+)", st_before.stdout)
+        self.assertIsNotNone(m_before)
+
+        self.assertEqual(run_cli(["check"], self.work).returncode, 0)
+        strict_run = run_cli(["check", "--strict-open"], self.work)
+        self.assertNotEqual(strict_run.returncode, 0)
+        self.assertIn("[aberto]", strict_run.stderr)
+        self.assertNotIn("_template-feature.md", strict_run.stderr)
+
+        self.assertEqual(run_cli(["new", "vision"], self.work).returncode, 0)
+        strict_stage = run_cli(["check", "--strict-open"], self.work)
+        self.assertNotEqual(strict_stage.returncode, 0)
+        self.assertIn("[status] docs/01-VISION.md", strict_stage.stderr)
+
+        # Arquivo com prefixo _ não deve inflar o contador após criação de vision
+        self.assertEqual(run_cli(["status"], self.work).returncode, 0)
+        tpl_copy = self.work / "docs/specs/_outro.md"
+        tpl_copy.write_text("- `[ABERTO]`\n", encoding="utf-8")
+        st_after_a = run_cli(["status"], self.work)
+        tpl_copy.unlink()
+        st_after_b = run_cli(["status"], self.work)
+        self.assertEqual(st_after_a.stdout, st_after_b.stdout)
+
+    def test_strict_prose_covers_roadmap_architecture_and_bus_matrix(self) -> None:
+        for rel in ("docs/03-ROADMAP.md", "docs/04-ARCHITECTURE.md", "docs/data/bus-matrix.md"):
+            target = self.work / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("# Doc\n\nAceita X e/ou Y.\n", encoding="utf-8")
+            proc = run_cli(["check"], self.work)
+            self.assertNotEqual(proc.returncode, 0, f"esperava falha em {rel}")
+            self.assertIn(rel, proc.stderr)
+            target.unlink()
 
     def test_referencias_untouched(self) -> None:
         ref_file = self.work / "referencias/nota.txt"

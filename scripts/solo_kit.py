@@ -31,7 +31,13 @@ EXPECTED_STTM_HEADER = [
 
 IGNORED_DIRS = {".git", "referencias", "__pycache__", ".venv", "node_modules"}
 TEMPLATES_DIR = pathlib.Path(".agents/skills/solo-spec-kit/templates")
-STRICT_PROSE_PATHS = {"docs/01-VISION.md", "docs/02-GLOSSARY.md"}
+STRICT_PROSE_PATHS = {
+    "docs/01-VISION.md",
+    "docs/02-GLOSSARY.md",
+    "docs/03-ROADMAP.md",
+    "docs/04-ARCHITECTURE.md",
+    "docs/data/bus-matrix.md",
+}
 
 STAGE_DOCS: dict[str, pathlib.Path] = {
     "vision": pathlib.Path("docs/01-VISION.md"),
@@ -42,7 +48,7 @@ STAGE_DOCS: dict[str, pathlib.Path] = {
 
 STAGE_PREREQS: dict[str, tuple[str, ...]] = {
     "domain": ("vision",),
-    "roadmap": ("glossary", "architecture"),
+    "roadmap": ("vision", "glossary", "architecture"),
 }
 
 STATUS_RE = re.compile(r"^\s*-\s*\*\*Status:\*\*\s*`([^`]+)`", flags=re.MULTILINE)
@@ -575,6 +581,51 @@ def _count_adrs_by_status(root: pathlib.Path) -> dict[str, int]:
     return counts
 
 
+AGENTS_OPEN_FIELD_RE = re.compile(r"[:?]\*{0,2}\s*`?\[ABERTO\b[^\]]*\]`?", flags=re.IGNORECASE)
+
+
+def _find_open_markers(root: pathlib.Path) -> list[str]:
+    found: list[str] = []
+    targets: list[pathlib.Path] = []
+    agents = root / "AGENTS.md"
+    if agents.is_file():
+        targets.append(agents)
+    docs_dir = root / "docs"
+    if docs_dir.is_dir():
+        for doc in sorted(docs_dir.rglob("*.md")):
+            if doc.name == "0000-template.md" or doc.name.startswith("_"):
+                continue
+            targets.append(doc)
+    for doc in targets:
+        rel = doc.relative_to(root).as_posix()
+        pattern = AGENTS_OPEN_FIELD_RE if rel == "AGENTS.md" else OPEN_MARKER_RE
+        prose = "\n".join(iter_non_fenced_lines(doc.read_text(encoding="utf-8")))
+        prose = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), prose, flags=re.DOTALL)
+        for lineno, line in enumerate(prose.splitlines(), 1):
+            for _ in pattern.findall(line):
+                found.append(f"{rel}:{lineno}: {line.strip()[:100]}")
+    return found
+
+
+def _find_pending_stage_docs(root: pathlib.Path) -> list[str]:
+    pending: list[str] = []
+    for rel in STAGE_DOCS.values():
+        path = root / rel
+        if path.is_file():
+            st = _read_doc_status(path)
+            if st.lower() != "aprovado":
+                pending.append(f"{rel.as_posix()} (Status: '{st}')")
+    specs_dir = root / "docs/specs"
+    if specs_dir.is_dir():
+        for spec in sorted(specs_dir.glob("*.md")):
+            if spec.name.startswith("_"):
+                continue
+            st = _read_doc_status(spec)
+            if st.lower() != "aprovado":
+                pending.append(f"{spec.relative_to(root).as_posix()} (Status: '{st}')")
+    return pending
+
+
 def cmd_status() -> int:
     root = pathlib.Path.cwd()
     stage_summary = ", ".join(f"{k}={_read_doc_status(root / p)}" for k, p in STAGE_DOCS.items())
@@ -593,15 +644,7 @@ def cmd_status() -> int:
             if _read_doc_status(spec).lower() != "aprovado":
                 pending_specs += 1
 
-    open_markers = 0
-    docs_dir = root / "docs"
-    if docs_dir.is_dir():
-        for doc in sorted(docs_dir.rglob("*.md")):
-            if doc.name == "0000-template.md":
-                continue
-            prose = "\n".join(iter_non_fenced_lines(doc.read_text(encoding="utf-8")))
-            prose = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), prose, flags=re.DOTALL)
-            open_markers += len(OPEN_MARKER_RE.findall(prose))
+    open_markers = len(_find_open_markers(root))
 
     data_dir = _data_dir(root)
     if data_dir is None:
@@ -615,12 +658,12 @@ def cmd_status() -> int:
     print(f"ADRs: {adr_summary}")
     print(f"Specs em Rascunho/pendentes em docs/specs/: {pending_specs}")
     print(f"Perguntas abertas (P-XX) em docs/specs/: {open_questions}")
-    print(f"Lacunas [ABERTO] em docs/: {open_markers}")
+    print(f"Lacunas [ABERTO] (docs/ e AGENTS.md): {open_markers}")
     print(f"Dados (docs/data/): {data_summary}")
     return 0
 
 
-def cmd_check(*, strict_prose: bool, strict_odcs: bool) -> int:
+def cmd_check(*, strict_prose: bool, strict_odcs: bool, strict_open: bool = False) -> int:
     root = pathlib.Path.cwd()
     errors: list[str] = []
     warnings: list[str] = []
@@ -632,6 +675,11 @@ def cmd_check(*, strict_prose: bool, strict_odcs: bool) -> int:
     check_odcs_contracts(root, errors, infos, strict_odcs=strict_odcs)
     check_adr_index(root, errors)
     check_skills(root, errors)
+    if strict_open:
+        for item in _find_open_markers(root):
+            errors.append(f"[aberto] {item}")
+        for item in _find_pending_stage_docs(root):
+            errors.append(f"[status] {item}")
 
     for info in infos:
         print(info)
@@ -691,8 +739,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="Exibe resumo de etapas, ADRs, P-XX, [ABERTO] e contratos de dados.")
 
     p_check = sub.add_parser("check", help="Valida links, âncoras, e/ou, STTM, ODCS básico, ADRs e skills existentes.")
-    p_check.add_argument("--strict-prose", action="store_true", help="Falha também em avisos de 'e/ou' fora de specs/visão/glossário.")
+    p_check.add_argument("--strict-prose", action="store_true", help="Falha também em avisos de 'e/ou' fora de docs estruturais e specs.")
     p_check.add_argument("--strict-odcs", action="store_true", help="Exige 'datacontract' CLI instalada no PATH.")
+    p_check.add_argument("--strict-open", action="store_true", help="Falha se houver [ABERTO] em docs/ ou AGENTS.md, ou etapas/specs não Aprovadas.")
     return parser
 
 
@@ -722,7 +771,7 @@ def main() -> int:
     if args.cmd == "status":
         return cmd_status()
     if args.cmd == "check":
-        return cmd_check(strict_prose=args.strict_prose, strict_odcs=args.strict_odcs)
+        return cmd_check(strict_prose=args.strict_prose, strict_odcs=args.strict_odcs, strict_open=args.strict_open)
     return 1
 
 
