@@ -29,8 +29,10 @@ def copy_template(dst: pathlib.Path) -> None:
     shutil.copytree(
         REPO_ROOT,
         dst,
-        ignore=shutil.ignore_patterns(".git", "referencias", "__pycache__", ".venv", ".pytest_cache"),
+        ignore=shutil.ignore_patterns(".git", "referencias", "__pycache__", ".venv", ".pytest_cache", "docs"),
     )
+    (dst / "README.md").write_text("# Projeto de Teste\n\nVer [AGENTS.md](./AGENTS.md).\n", encoding="utf-8")
+    (dst / "AGENTS.md").write_text("# AGENTS\n\n- **Nome:** `[ABERTO]`\n", encoding="utf-8")
 
 
 def approve(path: pathlib.Path) -> None:
@@ -355,6 +357,7 @@ class TestSoloKit(unittest.TestCase):
         self.assertEqual(int(m2.group(1)), before_n + 1)
 
     def test_check_strict_open_and_ignores_underscore_templates(self) -> None:
+        (self.work / "AGENTS.md").write_text("# AGENTS\n\n- **Nome:** `[ABERTO]`\n", encoding="utf-8")
         tpl = self.work / "docs/specs/_template-feature.md"
         tpl.parent.mkdir(parents=True, exist_ok=True)
         tpl.write_text("# Template\n\n- **Campo:** `[ABERTO]`\n", encoding="utf-8")
